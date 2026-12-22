@@ -1245,6 +1245,16 @@ const usageStr = pct === null
         }
       }
 
+      // === 뒤로가기 방지 (화면을 한 번 터치한 뒤부터 적용) ===
+      const guardBack = () => { if (!history.state || !history.state.guard) history.pushState({ guard: true }, ''); };
+      document.addEventListener('click', guardBack, true);
+      window.addEventListener('popstate', () => {
+        history.pushState({ guard: true }, '');
+        const modal = document.getElementById('fileModal');
+        if (modal.classList.contains('open')) document.getElementById('btnCloseFiles').click();
+        else logDiag('뒤로가기를 막았습니다. 끝내려면 종료 버튼을 길게 누르세요.');
+      });
+
       // === 이벤트 바인딩 ===
       document.getElementById('btnForceWide').addEventListener('click', async () => {
         if (videoDevices.length > 1) {
