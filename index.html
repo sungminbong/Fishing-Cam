@@ -424,7 +424,7 @@ header h1{width:100%;margin:0}
   </header>
 
   <!-- 설정 패널 (Default 숨김: collapsed) -->
-  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
+  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
 
   <!-- 카메라 프리뷰 캔버스 -->
   <main class="preview-wrap">
@@ -555,7 +555,17 @@ header h1{width:100%;margin:0}
 
       const selRotation = document.getElementById('selRotation');
       const selAspect = document.getElementById('selAspect');
+      const selInputRes = document.getElementById('selInputRes');
       const selRes = document.getElementById('selRes');
+
+      // 세로 거치용 카메라 입력 해상도 (전부 세로 3:4, 기본 1080x1440)
+      const INPUT_RESOLUTIONS = ['720x960', '960x1280', '1080x1440', '1200x1600', '1440x1920'];
+      function getInputResolution() {
+        const value = INPUT_RESOLUTIONS.includes(selInputRes.value) ? selInputRes.value : '1080x1440';
+        selInputRes.value = value;
+        const [width, height] = value.split('x').map(Number);
+        return { width, height };
+      }
       const inpFps = document.getElementById('inpFps');
       const inpMbps = document.getElementById('inpMbps');
 
@@ -572,7 +582,7 @@ header h1{width:100%;margin:0}
         if (applied.mbps) inpMbps.value = applied.mbps; else inpMbps.value = '';
       }
       // === 설정 저장/복원 ===
-      const KEYS = ['selRotation','selAspect','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio'];
+      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio'];
       try {
         const saved = JSON.parse(localStorage.getItem('settings') || '{}');
         KEYS.forEach(k => { if (saved[k] !== undefined) document.getElementById(k).value = saved[k]; });
@@ -638,6 +648,19 @@ header h1{width:100%;margin:0}
         logDiag(`화질 설정: ${outputSpecText.textContent}${applied.mbps ? ', ' + applied.mbps + 'Mbps' : ', 비트레이트 자동'}`);
         if (wasOn) startRingBuffering();
       }));
+
+      // 입력 해상도 변경: 감시 중이면 지금까지 저장하고 카메라를 다시 열어 이어서 녹화
+      selInputRes.addEventListener('change', async () => {
+        const wasOn = isBuffering;
+        selInputRes.disabled = true;
+        try {
+          if (wasOn) await stopRingBuffering();
+          await startCamera(true);
+          if (wasOn && stream) startRingBuffering();
+        } finally {
+          selInputRes.disabled = false;
+        }
+      });
 
       selMaxBuffer.addEventListener('change', () => {
         updateBufferHUD();
@@ -856,19 +879,22 @@ const usageStr = pct === null
           } catch (_) {}
           lensRestored = true;
           const selectedDev = videoDevices[currentDeviceIdx];
+          const inputRes = getInputResolution();
           const constraints = {
             audio: false,
             video: selectedDev && selectedDev.deviceId
               ? {
                   deviceId: { exact: selectedDev.deviceId },
-                  width: { ideal: applied.base > 1440 ? 1920 : 1440 },
-                  height: { ideal: applied.base > 1440 ? 1440 : 1080 },
+                  width: { ideal: inputRes.width },
+                  height: { ideal: inputRes.height },
+                  aspectRatio: { ideal: inputRes.width / inputRes.height },
                   zoom: { ideal: 0.5 }
                 }
               : {
                   facingMode: { ideal: 'environment' },
-                  width: { ideal: applied.base > 1440 ? 1920 : 1440 },
-                  height: { ideal: applied.base > 1440 ? 1440 : 1080 },
+                  width: { ideal: inputRes.width },
+                  height: { ideal: inputRes.height },
+                  aspectRatio: { ideal: inputRes.width / inputRes.height },
                   zoom: { ideal: 0.5 }
                 }
           };
@@ -883,7 +909,7 @@ const usageStr = pct === null
           try { if (selectedDev) localStorage.setItem('lensId', selectedDev.deviceId); } catch (_) {}
           const label = track ? (track.label || '후면 초광각') : '카메라';
           cameraInfoText.textContent = `${label} [${currentDeviceIdx + 1}/${Math.max(1, videoDevices.length)}]`;
-          logDiag(`0.5x 초광각 준비 완료 (${activeZoomValue}, 입력 ${rawVideo.videoWidth}x${rawVideo.videoHeight})`);
+          logDiag(`0.5x 초광각 준비 완료 (${activeZoomValue}, 입력 요청 ${inputRes.width}x${inputRes.height}, 실제 ${rawVideo.videoWidth}x${rawVideo.videoHeight})`);
 
           if (!renderLoopId) {
             startRenderLoop();
