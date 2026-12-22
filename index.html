@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="icon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>초광각 와이드 블랙박스 캠 v34</title>
+  <title>Fishing Cam</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -343,6 +343,58 @@
     .controls-grid .ico-pause, .controls-grid .event-mode .ico-play { display:none; }
     .controls-grid .event-mode .ico-pause { display:block; }
   </style>
+<style>
+:root{--bg:#111419;--panel:#1b2028;--line:#2d343f;--ink:#eef0f3;--dim:#8b93a1;--gold:#d9b779;--rec:#e5484d}
+body{background:var(--bg)!important;color:var(--ink);font-family:system-ui,"Noto Sans CJK KR",sans-serif}
+header{background:var(--bg)!important;border:0!important;padding:12px 14px!important;flex-wrap:wrap;gap:8px}
+header h1{color:var(--ink)!important;font-size:17px!important;border-left:3px solid var(--gold);padding-left:9px}
+.header-actions{gap:6px!important}
+.header-actions .btn-mini{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:10px!important;padding:9px 10px!important;font-size:12px!important}
+#fileCountBadge{color:var(--gold)}
+#settingsPanel:not(.collapsed){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:12px!important;background:var(--panel)!important;border:0!important}
+.f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--dim);min-width:0}
+.f select,.f input{width:100%;box-sizing:border-box;height:36px;font-size:15px!important;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:0 8px!important}
+#btnSwitchLens{grid-column:1/-1!important;height:38px;background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important;border-radius:10px}
+.preview-wrap{margin:0 10px;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.badge{background:rgba(12,14,18,.68)!important;border:0!important;border-radius:12px!important;font-size:11px}
+#cameraInfoText,#zoomBadgeText{display:none}
+.diag-bar{background:var(--bg)!important;color:var(--dim)!important;border:0!important}
+#mainUsage{background:var(--bg)!important;padding:4px 10px!important}
+#mainUsage>div{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#mainUsageOpen,#mainUsageOpen .usage-text{color:var(--ink)!important}
+.usage-fill{background:var(--gold)}
+#mainUsage .btn-keep-marked{background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important}
+.controls-grid{display:grid!important;grid-template-columns:1fr 1fr 1.5fr 1fr!important;grid-template-rows:auto!important;gap:8px!important;align-items:center;background:var(--bg)!important;padding:10px 10px 16px!important;height:auto!important}
+.controls-grid .ctrl-btn{grid-area:auto!important;height:80px!important;min-height:0!important;padding:4px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:18px!important;color:var(--ink)!important;box-shadow:none!important;font-size:12px!important}
+.controls-grid .ctrl-btn span{font-size:12px!important}
+.controls-grid svg{width:24px!important;height:24px!important;fill:var(--gold)!important}
+.controls-grid svg .line{fill:none!important;stroke:var(--gold)!important;stroke-width:2}
+.controls-grid #btnStart{width:108px;height:108px!important;justify-self:center;border-radius:50%!important;background:var(--rec)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 3px var(--rec)!important}
+.controls-grid #btnStart svg{fill:#fff!important}
+.controls-grid #btnStart .sub{display:none}
+.controls-grid .sub{font-size:9px!important;color:var(--dim)!important}
+.modal-box{background:var(--panel)!important;border:1px solid var(--line)!important}
+#mainUsageOpen>div:first-child{flex-direction:column;gap:2px!important}
+#mainUsageOpen>div:last-child,.modal-box .usage-fill{max-width:100%}
+#mainUsageOpen>div:last-child{background:var(--line)!important}
+.diag-bar{font-size:11px;gap:8px}
+#storageInfoText{display:none}
+header h1{width:100%;margin:0}
+.header-actions{width:100%;display:grid!important;grid-template-columns:1fr 1fr 1fr 1.7fr}
+.header-actions .btn-mini{white-space:nowrap}
+#btnOpenFiles{background:var(--gold)!important;color:#111419!important;font-weight:700}
+#fileCountBadge{color:#111419}
+.preview-wrap{margin:0 4px;border-radius:12px}
+.preview-wrap canvas{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border:0;border-radius:0}
+.controls-grid .ctrl-btn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 감시 중: 감시 버튼은 작게, 책갈피는 크고 둥글게 */
+.controls-grid:has(#btnStart.event-mode){grid-template-columns:1fr 1.5fr 1fr 1fr!important}
+.controls-grid #btnStart.event-mode{width:auto;height:80px!important;justify-self:stretch;border-radius:18px!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.controls-grid #btnStart.event-mode svg{fill:var(--gold)!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark{width:108px;height:108px!important;justify-self:center;border-radius:50%!important;background:var(--rec)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 3px var(--rec)!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark svg{fill:#fff!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark .sub{color:#fff!important}
+</style>
 </head>
 <body>
 
@@ -362,64 +414,17 @@
 
   <!-- 상단 헤더 -->
   <header>
-    <h1>와이드 블랙박스 <span style="font-size:11px; color:#60a5fa;">v34</span></h1>
+    <h1>Fishing Cam</h1>
     <div class="header-actions">
-      <button class="btn-mini" id="btnForceWide" style="background:#0f766e; border-color:#14b8a6;" title="초광각 0.5x 강제 전환">0.5x 광각</button>
-      <button class="btn-mini" id="btnRefreshCam" title="카메라 및 버퍼 새로고침">🔄 화상 복구</button>
+      <button class="btn-mini" id="btnForceWide" style="background:#0f766e; border-color:#14b8a6;" title="초광각 0.5x 강제 전환">광각</button>
+      <button class="btn-mini" id="btnRefreshCam" title="카메라 및 버퍼 새로고침">화상 복구</button>
       <button class="btn-mini" id="btnToggleSettings">설정</button>
-      <button class="btn-mini" id="btnOpenFiles">파일 목록 (<span id="fileCountBadge">0</span>)</button>
+      <button class="btn-mini" id="btnOpenFiles">저장 목록 <span id="fileCountBadge">0</span></button>
     </div>
   </header>
 
   <!-- 설정 패널 (Default 숨김: collapsed) -->
-  <section id="settingsPanel" class="collapsed">
-    <select id="selRotation" title="회전 각도">
-      <option value="0" selected>회전 0°</option>
-      <option value="90">회전 90°</option>
-      <option value="180">회전 180°</option>
-      <option value="270">회전 270°</option>
-    </select>
-
-    <select id="selAspect" title="화면 비율">
-      <option value="4:3" selected>4:3 가로</option>
-      <option value="16:9">16:9 가로</option>
-      <option value="21:9">21:9 시네마</option>
-      <option value="1:1">1:1 정사각</option>
-      <option value="3:4">3:4 세로</option>
-      <option value="9:16">9:16 세로</option>
-    </select>
-
-    <label style="display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; font-size:12px; color:#e2e8f0;">
-      해상도 <input id="selRes" type="number" inputmode="numeric" min="240" max="3840" step="2" value="680" list="resList" style="width:56px; padding:4px 2px; text-align:center; font-size:16px; color:#fff; background:#1e293b; border:1px solid #475569; border-radius:6px;">
-      <datalist id="resList"><option value="680"><option value="740"><option value="1000"><option value="1280"><option value="1920"></datalist>
-    </label>
-    <label style="display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; font-size:12px; color:#e2e8f0;">
-      프레임 <input id="inpFps" type="number" inputmode="numeric" min="5" max="60" value="24" style="width:40px; padding:4px 2px; text-align:center; font-size:16px; color:#fff; background:#1e293b; border:1px solid #475569; border-radius:6px;">fps
-    </label>
-    <label style="display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; font-size:12px; color:#e2e8f0;" title="비우면 해상도에 맞춰 자동">
-      비트레이트 <input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동" style="width:52px; padding:4px 2px; text-align:center; font-size:16px; color:#fff; background:#1e293b; border:1px solid #475569; border-radius:6px;">Mbps
-    </label>
-    <label style="display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; font-size:12px; color:#e2e8f0;">
-      저장 기준 <input id="inpSavePct" type="number" inputmode="numeric" min="1" max="99" value="99" style="width:40px; padding:4px 2px; text-align:center; font-size:16px; color:#fff; background:#1e293b; border:1px solid #475569; border-radius:6px;">%
-    </label>
-
-    <label style="display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; font-size:12px; color:#e2e8f0;" title="0이면 제한 없음">
-      저장 상한 <input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5" style="width:46px; padding:4px 2px; text-align:center; font-size:16px; color:#fff; background:#1e293b; border:1px solid #475569; border-radius:6px;">GB
-    </label>
-
-    <select id="selMaxBuffer" title="버퍼 상한 용량">
-      <option value="50" selected>버퍼 50MB</option>
-      <option value="100">버퍼 100MB</option>
-      <option value="150">버퍼 150MB</option>
-    </select>
-
-    <select id="selCropMode" title="화각 맞춤">
-      <option value="cover" selected>비율맞춤(화각체감)</option>
-      <option value="contain">센서전체(여백포함)</option>
-    </select>
-
-    <button class="setting-chip" id="btnSwitchLens" style="grid-column: span 3;">렌즈 전환 (0.5x)</button>
-  </section>
+  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
 
   <!-- 카메라 프리뷰 캔버스 -->
   <main class="preview-wrap">
@@ -465,7 +470,7 @@
   <section class="controls-grid">
     <button class="ctrl-btn" id="btnBright">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path class="line" d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
-      <span>화면 조명</span>
+      <span>절전</span>
     </button>
     <button class="ctrl-btn" id="btnMark">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
@@ -566,6 +571,18 @@
         inpFps.value = applied.fps;
         if (applied.mbps) inpMbps.value = applied.mbps; else inpMbps.value = '';
       }
+      // === 설정 저장/복원 ===
+      const KEYS = ['selRotation','selAspect','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode'];
+      try {
+        const saved = JSON.parse(localStorage.getItem('settings') || '{}');
+        KEYS.forEach(k => { if (saved[k] !== undefined) document.getElementById(k).value = saved[k]; });
+      } catch (_) {}
+      document.getElementById('settingsPanel').addEventListener('change', () => {
+        try { localStorage.setItem('settings', JSON.stringify(Object.fromEntries(KEYS.map(k => [k, document.getElementById(k).value])))); } catch (_) {}
+      });
+      { const pct = document.getElementById('inpSavePct').value;
+        document.getElementById('bufferInfoText').textContent = `${pct}%에서 자동 저장`; }
+
       readApplied();
       const selMaxBuffer = document.getElementById('selMaxBuffer');
       const selCropMode = document.getElementById('selCropMode');
@@ -808,6 +825,7 @@ const usageStr = pct === null
         return applied;
       }
 
+      let lensRestored = false;
       async function startCamera(forceRefresh = false) {
         try {
           if (forceRefresh) {
@@ -832,6 +850,11 @@ const usageStr = pct === null
             }
           }
 
+          try {
+            const i = videoDevices.findIndex(d => d.deviceId === localStorage.getItem('lensId'));
+            if (i >= 0 && !lensRestored) currentDeviceIdx = i;
+          } catch (_) {}
+          lensRestored = true;
           const selectedDev = videoDevices[currentDeviceIdx];
           const constraints = {
             audio: false,
@@ -857,6 +880,7 @@ const usageStr = pct === null
           await enforceMinZoom(track);
 
           await rawVideo.play();
+          try { if (selectedDev) localStorage.setItem('lensId', selectedDev.deviceId); } catch (_) {}
           const label = track ? (track.label || '후면 초광각') : '카메라';
           cameraInfoText.textContent = `${label} [${currentDeviceIdx + 1}/${Math.max(1, videoDevices.length)}]`;
           logDiag(`0.5x 초광각 준비 완료 (${activeZoomValue}, 입력 ${rawVideo.videoWidth}x${rawVideo.videoHeight})`);
@@ -1076,7 +1100,7 @@ const usageStr = pct === null
 
       function setStartButton(on) {
         document.getElementById('btnStart').classList.toggle('event-mode', on);
-        document.getElementById('btnStartLabel').textContent = on ? '일시 정지 (1초)' : '감시 시작';
+        document.getElementById('btnStartLabel').textContent = on ? '정지 (1초)' : '감시 시작';
         document.getElementById('btnStartSub').textContent = on ? '길게 눌러 저장 후 정지' : `${getSavePct()}% 자동 저장`;
       }
 
