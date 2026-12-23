@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
   <meta charset="UTF-8" />
@@ -999,20 +1000,21 @@ const usageStr = pct === null
             ctx.restore();
 
             const nowStr = new Date().toLocaleString('ko-KR', { hour12: false });
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.font = '12px monospace';
-            ctx.fillRect(8, ch - 26, ctx.measureText(nowStr).width + 12, 20);
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = '12px monospace';
-            ctx.fillText(nowStr, 14, ch - 12);
-
             const spd = fixAt && Date.now() - fixAt < 15000 ? `${speed.toFixed(1)} km/h` : '-- km/h';
-            ctx.font = 'bold 18px monospace';
-            const sw = ctx.measureText(spd).width;
+            ctx.font = '24px monospace';
+            const tw = ctx.measureText(nowStr).width;
             ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.fillRect(cw - sw - 20, ch - 32, sw + 12, 26);
+            ctx.fillRect(8, ch - 48, tw + 16, 40);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(nowStr, 16, ch - 20);
+
+            ctx.font = 'bold 36px monospace';
+            const sw = ctx.measureText(spd).width;
+            const lift = tw + sw + 56 > cw ? 48 : 0; // 폭이 좁으면 속도를 시간 위에 표시
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillRect(cw - sw - 24, ch - 56 - lift, sw + 16, 48);
             ctx.fillStyle = '#ffd98a';
-            ctx.fillText(spd, cw - sw - 14, ch - 13);
+            ctx.fillText(spd, cw - sw - 16, ch - 20 - lift);
           }
           renderLoopId = requestAnimationFrame(draw);
         }
@@ -1303,7 +1305,8 @@ const usageStr = pct === null
       });
       async function goLandscape() {
         try {
-          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          // 설치형(이미 전체 화면)은 전환 요청을 생략해 안내 팝업을 피함
+          if (!document.fullscreenElement && !matchMedia('(display-mode: fullscreen)').matches) await document.documentElement.requestFullscreen();
           await screen.orientation.lock(viewMode);
         } catch (_) {}
       }
