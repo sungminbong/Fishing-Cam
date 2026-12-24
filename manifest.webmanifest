@@ -1,6 +1,6 @@
 {
-  "name": "와이드 블랙박스",
-  "short_name": "블랙박스",
+  "name": "Fishing Cam",
+  "short_name": "Fishing Cam",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
@@ -16,13 +16,19 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
