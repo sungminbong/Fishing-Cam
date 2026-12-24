@@ -452,6 +452,11 @@ body.force-landscape.recording .controls-grid #btnMark{width:78px;height:78px!im
 body.force-landscape.settings-open{grid-template-columns:minmax(320px,44%) minmax(0,1fr)}
 body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-columns:repeat(2,1fr)!important}
 </style>
+<style>
+  /* v63: 앱 설치 버튼 (크롬이 설치를 제안할 때만 표시) */
+  #btnInstall{background:linear-gradient(180deg,#e7c46c,#c79c3d)!important;border-color:#a9822f!important;color:#241a02!important;font-weight:800}
+  body.recording #btnInstall{display:none!important}
+</style>
 </head>
 <body>
 
@@ -473,6 +478,7 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
   <header>
     <h1>Fishing Cam</h1>
     <div class="header-actions">
+      <button class="btn-mini" id="btnInstall" hidden>📲 앱 설치</button>
       <button class="btn-mini" id="btnForceWide" style="background:#0f766e; border-color:#14b8a6;" title="초광각 0.5x 강제 전환">광각</button>
       <button class="btn-mini" id="btnRefreshCam" title="카메라 및 버퍼 새로고침">화상 복구</button>
       <button class="btn-mini" id="btnToggleSettings">설정</button>
@@ -1812,5 +1818,35 @@ document.getElementById('mainUsageOpen').addEventListener('click', () => documen
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
+
+<script>
+  // v63: 바로가기(크롬 탭)로 열었을 때 앱 설치로 이어지는 버튼.
+  // 크롬이 설치를 제안할 때만 나타나고, 설치된 앱으로 열면 나타나지 않는다.
+  (function () {
+    var btn = document.getElementById('btnInstall');
+    if (!btn) return;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true;
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      deferred = event;
+      if (!standalone) btn.hidden = false;
+    });
+    // 설치 버튼을 누를 때는 전체화면 자동 진입과 겹치지 않게 한다.
+    btn.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () {
+        deferred = null;
+        btn.hidden = true;
+      });
+    });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  })();
+</script>
 </body>
 </html>
