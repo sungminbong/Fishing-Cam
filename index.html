@@ -438,8 +438,8 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
   body.recording .controls-grid #btnMark{width:78px;height:78px!important}
 }
 /* 강제 가로: 세로 화면에서도 앱 전체를 90도 돌려 가로로 표시 */
-body.force-landscape{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
-body.force-portrait{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(-90deg)}
+body.force-landscape{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(-90deg)}
+body.force-portrait{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 body.force-landscape header{padding:6px 12px!important}
 body.force-landscape header h1{width:auto}
 body.force-landscape .header-actions{width:auto;display:flex!important}
@@ -708,7 +708,7 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
             await document.exitFullscreen();
           }
         } catch (e) {
-          logDiag('전체화면 실패: ' + e.message);
+          console.log('[Dashcam] 전체화면 실패:', e.message);
         }
         selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
         return !!document.fullscreenElement;
@@ -729,7 +729,7 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
             await setFullscreen(true);
             await screen.orientation.lock(mode);
           } catch (e) {
-            logDiag('화면 방향 고정 실패: ' + e.message + ' (화면을 한 번 누르면 다시 시도합니다)');
+            console.log('[Dashcam] 방향 고정 실패, 강제 회전으로 표시 중:', e.message);
             return;
           }
         }
@@ -762,7 +762,24 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
           // 실행 직후에는 브라우저가 막을 수 있다. 첫 터치 때 다시 적용한다.
         }
       }
-      document.addEventListener('pointerdown', () => applySavedOrientation(true));
+      let fullscreenAutoDone = false;
+      let fullscreenTrying = false;
+      async function ensureFullscreenOnTap() {
+        if (fullscreenAutoDone || fullscreenTrying) return;
+        if (window.matchMedia('(display-mode: fullscreen)').matches) { fullscreenAutoDone = true; return; }
+        if (document.fullscreenElement) { fullscreenAutoDone = true; return; }
+        fullscreenTrying = true;
+        const ok = await setFullscreen(true);
+        fullscreenTrying = false;
+        if (ok) {
+          fullscreenAutoDone = true;
+          orientationApplied = false;
+          await applySavedOrientation(true);
+          updateForceOrientation();
+        }
+      }
+      document.addEventListener('pointerdown', ensureFullscreenOnTap);
+      document.addEventListener('fullscreenchange', () => setTimeout(updateForceOrientation, 100));
 
       function getSavePct() {
         const v = parseInt(document.getElementById('inpSavePct').value, 10);
@@ -826,7 +843,7 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
 
       selScreen.addEventListener('change', () => setScreenMode(selScreen.value === 'off'));
       selOrientation.addEventListener('change', () => { orientationApplied = true; updateForceOrientation(); setOrientationMode(selOrientation.value); });
-      selFullscreen.addEventListener('change', () => setFullscreen(selFullscreen.value === 'on'));
+      selFullscreen.addEventListener('change', () => { fullscreenAutoDone = true; setFullscreen(selFullscreen.value === 'on'); });
       document.addEventListener('fullscreenchange', () => {
         selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
       });
