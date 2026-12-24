@@ -437,6 +437,20 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
   body.recording .controls-grid #btnStart{height:62px!important}
   body.recording .controls-grid #btnMark{width:78px;height:78px!important}
 }
+/* 강제 가로: 세로 화면에서도 앱 전체를 90도 돌려 가로로 표시 */
+body.force-landscape{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+body.force-portrait{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(-90deg)}
+body.force-landscape header{padding:6px 12px!important}
+body.force-landscape header h1{width:auto}
+body.force-landscape .header-actions{width:auto;display:flex!important}
+body.force-landscape #mainUsage{display:none}
+body.force-landscape .controls-grid{padding:6px 10px 10px!important}
+body.force-landscape .controls-grid .ctrl-btn{height:62px!important}
+body.force-landscape .controls-grid #btnStart{width:78px;height:78px!important}
+body.force-landscape.recording .controls-grid #btnStart{width:auto;height:62px!important}
+body.force-landscape.recording .controls-grid #btnMark{width:78px;height:78px!important}
+body.force-landscape.settings-open{grid-template-columns:minmax(320px,44%) minmax(0,1fr)}
+body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-columns:repeat(2,1fr)!important}
 </style>
 </head>
 <body>
@@ -722,6 +736,17 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
         logDiag('화면 방향: ' + (mode === 'landscape' ? '가로 고정' : '세로 고정'));
       }
 
+      // 폰/브라우저가 방향 고정을 무시해도 설정 방향대로 화면을 강제로 돌린다.
+      // 실제 방향이 설정과 같아지면 강제 회전은 자동으로 풀린다.
+      function updateForceOrientation() {
+        const mode = selOrientation.value;
+        const portraitViewport = window.innerHeight > window.innerWidth;
+        document.body.classList.toggle('force-landscape', mode === 'landscape' && portraitViewport);
+        document.body.classList.toggle('force-portrait', mode === 'portrait' && !portraitViewport);
+      }
+      window.addEventListener('resize', updateForceOrientation);
+      window.addEventListener('orientationchange', () => setTimeout(updateForceOrientation, 100));
+
       let orientationApplied = false;
       async function applySavedOrientation(fromTap) {
         const mode = selOrientation.value;
@@ -800,7 +825,7 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
       });
 
       selScreen.addEventListener('change', () => setScreenMode(selScreen.value === 'off'));
-      selOrientation.addEventListener('change', () => { orientationApplied = true; setOrientationMode(selOrientation.value); });
+      selOrientation.addEventListener('change', () => { orientationApplied = true; updateForceOrientation(); setOrientationMode(selOrientation.value); });
       selFullscreen.addEventListener('change', () => setFullscreen(selFullscreen.value === 'on'));
       document.addEventListener('fullscreenchange', () => {
         selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
@@ -1756,6 +1781,7 @@ document.getElementById('mainUsageOpen').addEventListener('click', () => documen
         updateBufferHUD();
         await startCamera();
         startGpsWatch();
+        updateForceOrientation();
         applySavedOrientation(false);
         try {
           const last = localStorage.getItem('dlStep');
