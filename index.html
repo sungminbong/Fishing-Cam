@@ -4,10 +4,10 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>와이드 블랙박스</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#111419">
   <meta name="mobile-web-app-capable" content="yes">
   <style>
     :root {
@@ -456,6 +456,9 @@ body.force-landscape.settings-open #settingsPanel:not(.collapsed){grid-template-
   /* v63: 앱 설치 버튼 (크롬이 설치를 제안할 때만 표시) */
   #btnInstall{background:linear-gradient(180deg,#e7c46c,#c79c3d)!important;border-color:#a9822f!important;color:#241a02!important;font-weight:800}
   body.recording #btnInstall{display:none!important}
+  /* v64: 앱이 닿지 않는 영역이 하얗게 보이지 않게 배경을 앱 색으로 채운다 */
+  html{background:#111419}
+  body.force-landscape,body.force-portrait{width:100vh;height:100vw;width:100lvh;height:100lvw}
 </style>
 </head>
 <body>
