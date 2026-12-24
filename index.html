@@ -410,6 +410,33 @@ header h1{width:100%;margin:0}
   .controls-grid #btnStart{width:78px;height:78px!important}
   .controls-grid:has(#btnStart.event-mode) #btnMark{width:78px;height:78px!important}
 }
+/* 설정 열림: 메뉴는 왼쪽 한쪽으로 몰고, 오른쪽에 미리보기 화면을 보여준다 */
+body{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr)}
+header{grid-row:1;grid-column:1/-1}
+#settingsPanel{grid-row:2;grid-column:1;min-height:0;min-width:0}
+.preview-wrap{grid-row:2;grid-column:1/-1;min-height:0;min-width:0}
+.diag-bar{grid-row:3;grid-column:1/-1}
+#mainUsage{grid-row:4;grid-column:1/-1}
+.controls-grid{grid-row:5;grid-column:1/-1}
+body.settings-open{grid-template-columns:minmax(150px,42%) minmax(0,1fr)}
+body.settings-open .preview-wrap{grid-column:2;margin:0 4px 0 0}
+body.settings-open #settingsPanel:not(.collapsed){grid-template-columns:1fr!important;max-height:none;height:100%;overflow-y:auto;align-content:start;margin-left:4px;border-radius:12px}
+body.settings-open .badge{font-size:10px;padding:3px 6px}
+@media (orientation:landscape){
+  body.settings-open{grid-template-columns:minmax(320px,44%) minmax(0,1fr)}
+  body.settings-open #settingsPanel:not(.collapsed){grid-template-columns:repeat(2,1fr)!important}
+}
+/* 녹화 중(이동 중 일시정지 포함): 녹화 시작 버튼은 어둡게, 책갈피 버튼만 빨갛고 크게 */
+body.recording .controls-grid{grid-template-columns:1fr 1.5fr 1fr 1fr!important}
+body.recording .controls-grid #btnStart{width:auto;height:80px!important;justify-self:stretch;border-radius:18px!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+body.recording .controls-grid #btnStart svg{fill:var(--gold)!important}
+body.recording .controls-grid #btnMark{width:108px;height:108px!important;justify-self:center;border-radius:50%!important;background:var(--rec)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 3px var(--rec)!important;color:#fff!important}
+body.recording .controls-grid #btnMark svg{fill:#fff!important}
+body.recording .controls-grid #btnMark .sub{color:#fff!important}
+@media (orientation:landscape){
+  body.recording .controls-grid #btnStart{height:62px!important}
+  body.recording .controls-grid #btnMark{width:78px;height:78px!important}
+}
 </style>
 </head>
 <body>
@@ -440,7 +467,7 @@ header h1{width:100%;margin:0}
   </header>
 
   <!-- 설정 패널 (Default 숨김: collapsed) -->
-  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><label class="f"><span>화면 ON/OFF</span><select id="selScreen"><option value="on" selected>ON (영상 표시)</option><option value="off">OFF (검은 화면)</option></select></label><label class="f"><span>화면 방향</span><select id="selOrientation"><option value="any" selected>자동 회전</option><option value="portrait">세로 고정</option><option value="landscape">가로 고정</option></select></label><label class="f"><span>전체화면</span><select id="selFullscreen"><option value="off" selected>OFF</option><option value="on">ON</option></select></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
+  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><label class="f"><span>화면 ON/OFF</span><select id="selScreen"><option value="on" selected>ON (영상 표시)</option><option value="off">OFF (검은 화면)</option></select></label><label class="f"><span>화면 방향</span><select id="selOrientation"><option value="any" selected>자동 회전</option><option value="portrait">세로 고정</option><option value="landscape">가로 고정</option></select></label><label class="f"><span>전체화면</span><select id="selFullscreen"><option value="off" selected>OFF</option><option value="on">ON</option></select></label><label class="f"><span>이동 정지 속도 (km/h)</span><input id="inpSpeedLimit" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="7"></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
 
   <!-- 카메라 프리뷰 캔버스 -->
   <main class="preview-wrap">
@@ -495,7 +522,7 @@ header h1{width:100%;margin:0}
     </button>
     <button class="ctrl-btn" id="btnStart">
       <span class="ico-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span class="ico-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></span>
-      <span id="btnStartLabel">감시 시작</span>
+      <span id="btnStartLabel">녹화 시작</span>
       <span class="sub" id="btnStartSub">99% 자동 저장</span>
     </button>
     <button class="ctrl-btn" id="btnExit">
@@ -604,7 +631,7 @@ header h1{width:100%;margin:0}
         if (applied.mbps) inpMbps.value = applied.mbps; else inpMbps.value = '';
       }
       // === 설정 저장/복원 ===
-      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio'];
+      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio','inpSpeedLimit'];
       try {
         const saved = JSON.parse(localStorage.getItem('settings') || '{}');
         KEYS.forEach(k => { if (saved[k] !== undefined) document.getElementById(k).value = saved[k]; });
@@ -720,7 +747,7 @@ header h1{width:100%;margin:0}
         bufferPctText.style.color = !isBuffering ? '#94a3b8' : pct >= 90 ? '#fbbf24' : '#34d399';
         bufGaugeFill.style.width = `${pct}%`;
         bufGaugeFill.style.backgroundColor = pct >= 90 ? '#f59e0b' : '#10b981';
-        overlayBufInfo.textContent = isBuffering ? `감시 중 · 버퍼 ${text}` : '버퍼 상태: 대기 중';
+        overlayBufInfo.textContent = isBuffering ? `녹화 중 · 버퍼 ${text}` : '버퍼 상태: 대기 중';
         const n = segment ? segment.marks.length : 0;
         document.getElementById('markSub').textContent = n ? `${n}개 표시됨` : '현재 영상 표시';
       }
@@ -1064,6 +1091,188 @@ const usageStr = pct === null
         outputSpecText.textContent = `출력: ${w}x${h} (${applied.aspect}, ${applied.fps}fps)`;
       }
 
+      // GPS 속도 (오른쪽 하단 표시용). 위치 좌표는 저장하지 않고 속도만 쓴다.
+      let gpsSpeedKmh = null;
+      let gpsLastAt = 0;
+      let gpsPrevFix = null;
+      let gpsWatchId = null;
+
+      function startGpsWatch() {
+        if (gpsWatchId !== null || !navigator.geolocation) {
+          if (!navigator.geolocation) logDiag('이 기기에서는 GPS 속도를 쓸 수 없습니다.');
+          return;
+        }
+        gpsWatchId = navigator.geolocation.watchPosition(pos => {
+          const now = Date.now();
+          let kmh = null;
+          if (pos.coords.speed !== null && pos.coords.speed !== undefined && !Number.isNaN(pos.coords.speed)) {
+            kmh = pos.coords.speed * 3.6;
+          } else if (gpsPrevFix) {
+            // 기기가 속도를 안 주면 이전 위치와의 거리/시간으로 계산
+            const dt = (now - gpsPrevFix.at) / 1000;
+            if (dt >= 0.5 && dt <= 10) {
+              const R = 6371000;
+              const dLat = (pos.coords.latitude - gpsPrevFix.lat) * Math.PI / 180;
+              const dLon = (pos.coords.longitude - gpsPrevFix.lon) * Math.PI / 180;
+              const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(gpsPrevFix.lat * Math.PI / 180) * Math.cos(pos.coords.latitude * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+              const dist = 2 * R * Math.asin(Math.sqrt(a));
+              kmh = dist / dt * 3.6;
+            }
+          }
+          gpsPrevFix = { lat: pos.coords.latitude, lon: pos.coords.longitude, at: now };
+          if (kmh !== null && kmh >= 0 && kmh < 300) {
+            // GPS 튐 완화: 이전 값과 섞어 부드럽게
+            gpsSpeedKmh = gpsSpeedKmh === null ? kmh : gpsSpeedKmh * 0.5 + kmh * 0.5;
+            if (gpsSpeedKmh < 1) gpsSpeedKmh = 0;
+            gpsLastAt = now;
+            evaluateSpeedMode();
+          }
+        }, err => {
+          logDiag('GPS 속도 사용 불가: ' + err.message + ' (위치 권한을 허용해 주세요)');
+        }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
+      }
+
+      // === 속도 연동 녹화 ===
+      // 녹화 시작을 누르면 켜진다. 기준 속도 이상으로 5초 이어지면 지금까지 영상을 저장하고 일시정지,
+      // 기준보다 2km/h 낮은 속도 이하로 5초 이어지면 새 영상으로 자동 재개한다.
+      // 경계에서 GPS가 흔들릴 때 파일이 잘게 쪼개지는 것을 막기 위한 간격이다.
+      let speedModeArmed = false;
+      let speedPaused = false;
+      let speedTransitioning = false;
+      let speedHighSince = null;
+      let speedLowSince = null;
+
+      function getSpeedLimit() {
+        const v = parseFloat(document.getElementById('inpSpeedLimit').value);
+        return Number.isFinite(v) && v > 0 ? v : 0;
+      }
+      function knownSpeedKmh() {
+        return (gpsSpeedKmh !== null && Date.now() - gpsLastAt <= 6000) ? gpsSpeedKmh : null;
+      }
+
+      async function evaluateSpeedMode() {
+        if (!speedModeArmed || speedTransitioning) return;
+        const limit = getSpeedLimit();
+        const speed = knownSpeedKmh();
+        if (limit <= 0) {
+          if (speedPaused) await resumeFromSpeedPause('속도 연동 끔');
+          return;
+        }
+        if (speed === null) { speedHighSince = null; speedLowSince = null; return; }
+        const resumeAt = Math.max(0, limit - 2);
+        const now = Date.now();
+        if (isBuffering && speed >= limit) {
+          speedLowSince = null;
+          if (speedHighSince === null) speedHighSince = now;
+          if (now - speedHighSince >= 5000) await pauseForSpeed(speed, limit);
+        } else if (speedPaused && speed <= resumeAt) {
+          speedHighSince = null;
+          if (speedLowSince === null) speedLowSince = now;
+          if (now - speedLowSince >= 5000) await resumeFromSpeedPause(`속도 ${Math.round(speed)}km/h`);
+        } else {
+          if (isBuffering) speedHighSince = null;
+          if (speedPaused) speedLowSince = null;
+        }
+      }
+      setInterval(evaluateSpeedMode, 1000);
+
+      async function pauseForSpeed(speed, limit) {
+        speedTransitioning = true;
+        speedHighSince = null;
+        await stopRingBuffering();
+        speedPaused = true;
+        statusText.textContent = '이동 중 일시정지';
+        setStartButton(true);
+        requestWakeLock();
+        logDiag(`속도 ${Math.round(speed)}km/h (기준 ${limit}km/h 이상): 영상 저장 후 일시정지. 속도가 떨어지면 자동 재개합니다.`);
+        speedTransitioning = false;
+      }
+
+      async function resumeFromSpeedPause(reason) {
+        speedTransitioning = true;
+        speedLowSince = null;
+        speedPaused = false;
+        await startRingBuffering();
+        if (!isBuffering) {
+          speedPaused = true;
+          statusText.textContent = '이동 중 일시정지';
+          setStartButton(true);
+          logDiag('녹화 재개 실패: 잠시 뒤 다시 시도합니다.');
+        } else {
+          logDiag(`${reason}: 녹화를 자동으로 재개했습니다.`);
+        }
+        speedTransitioning = false;
+      }
+
+      // 녹화 시작 버튼: 속도 연동을 켜고, 이미 이동 중이면 녹화 없이 대기한다
+      async function armSpeedModeAndStart() {
+        speedModeArmed = true;
+        speedHighSince = null;
+        speedLowSince = null;
+        startGpsWatch();
+        const limit = getSpeedLimit();
+        const speed = knownSpeedKmh();
+        if (limit > 0 && speed !== null && speed >= limit) {
+          speedPaused = true;
+          statusText.textContent = '이동 중 일시정지';
+          setStartButton(true);
+          requestWakeLock();
+          logDiag(`현재 속도 ${Math.round(speed)}km/h (기준 ${limit}km/h 이상): 녹화를 시작하지 않고 대기합니다. 속도가 떨어지면 자동 시작합니다.`);
+          return;
+        }
+        speedPaused = false;
+        await startRingBuffering();
+        if (isBuffering && limit > 0) {
+          logDiag(`녹화 시작: 속도 ${limit}km/h 이상이면 자동 일시정지, ${Math.max(0, limit - 2)}km/h 이하이면 자동 재개합니다.`);
+        }
+        if (!isBuffering) speedModeArmed = false;
+      }
+
+      // 정지(길게 누르기): 속도 연동까지 끈다
+      async function stopSpeedMode() {
+        speedModeArmed = false;
+        speedPaused = false;
+        speedHighSince = null;
+        speedLowSince = null;
+        await stopRingBuffering();
+        await releaseWakeLock();
+        statusText.textContent = '대기 중';
+        setStartButton(false);
+        logDiag('녹화를 정지했습니다. 속도 연동도 꺼졌습니다.');
+      }
+
+      // 왼쪽 하단 시간 + 오른쪽 하단 속도. 글자 전체에 음영을 깔고, 기존 12px의 2배인 24px로 그린다.
+      function drawTimeSpeedOverlay(cw, ch) {
+        const nowStr = new Date().toLocaleString('ko-KR', { hour12: false });
+        const speedStr = (gpsSpeedKmh === null || Date.now() - gpsLastAt > 6000)
+          ? '-- km/h'
+          : Math.round(gpsSpeedKmh) + ' km/h';
+        let fontPx = 24;
+        ctx.font = fontPx + 'px monospace';
+        let tw = ctx.measureText(nowStr).width;
+        let sw = ctx.measureText(speedStr).width;
+        // 좁은 화면에서 시간과 속도가 겹치면 그만큼만 줄인다
+        const maxW = cw - 16;
+        if (tw + sw + 56 > maxW) {
+          fontPx = Math.max(12, Math.floor(fontPx * maxW / (tw + sw + 56)));
+          ctx.font = fontPx + 'px monospace';
+          tw = ctx.measureText(nowStr).width;
+          sw = ctx.measureText(speedStr).width;
+        }
+        const padX = 10;
+        const boxH = fontPx + 14;
+        const boxY = ch - 8 - boxH;
+        const baseline = boxY + boxH - 9;
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillRect(8, boxY, tw + padX * 2, boxH);
+        ctx.fillRect(cw - 8 - (sw + padX * 2), boxY, sw + padX * 2, boxH);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(nowStr, 8 + padX, baseline);
+        ctx.fillText(speedStr, cw - 8 - sw - padX, baseline);
+      }
+
       function startRenderLoop() {
         let nextDraw = 0;
         function draw(now) {
@@ -1102,12 +1311,7 @@ const usageStr = pct === null
             );
             ctx.restore();
 
-            const nowStr = new Date().toLocaleString('ko-KR', { hour12: false });
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.fillRect(8, ch - 26, 175, 20);
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = '12px monospace';
-            ctx.fillText(nowStr, 14, ch - 12);
+            drawTimeSpeedOverlay(cw, ch);
           }
           renderLoopId = requestAnimationFrame(draw);
         }
@@ -1220,7 +1424,7 @@ const usageStr = pct === null
 
       function addBookmark() {
         if (!isBuffering || !segment) {
-          logDiag('감시 중에만 책갈피를 남길 수 있습니다.');
+          logDiag('녹화 중에만 책갈피를 남길 수 있습니다.');
           return;
         }
         const sec = Math.round((Date.now() - segment.startedAt) / 1000);
@@ -1235,7 +1439,8 @@ const usageStr = pct === null
 
       function setStartButton(on) {
         document.getElementById('btnStart').classList.toggle('event-mode', on);
-        document.getElementById('btnStartLabel').textContent = on ? '정지 (1초)' : '감시 시작';
+        document.body.classList.toggle('recording', on);
+        document.getElementById('btnStartLabel').textContent = on ? '정지 (1초)' : '녹화 시작';
         document.getElementById('btnStartSub').textContent = on ? '길게 눌러 저장 후 정지' : `${getSavePct()}% 자동 저장`;
       }
 
@@ -1264,10 +1469,10 @@ const usageStr = pct === null
         isBuffering = true;
         requestWakeLock();
         recDot.classList.add('recording');
-        statusText.textContent = '감시 중';
+        statusText.textContent = '녹화 중';
         setStartButton(true);
         updateBufferHUD();
-        logDiag(`감시 시작: 버퍼 ${getMaxBufferMB()}MB의 ${getSavePct()}%마다 자동 저장 · ${micStream ? '소리 녹음 중' : '소리 없음'}`);
+        logDiag(`녹화 시작: 버퍼 ${getMaxBufferMB()}MB의 ${getSavePct()}%마다 자동 저장 · ${micStream ? '소리 녹음 중' : '소리 없음'}`);
         if (micFailed) alert('마이크를 사용할 수 없어 영상만 녹화합니다. 크롬의 마이크 권한을 확인해 주세요.');
       }
 
@@ -1402,7 +1607,9 @@ const usageStr = pct === null
       });
 
       document.getElementById('btnToggleSettings').addEventListener('click', () => {
-        document.getElementById('settingsPanel').classList.toggle('collapsed');
+        const panel = document.getElementById('settingsPanel');
+        panel.classList.toggle('collapsed');
+        document.body.classList.toggle('settings-open', !panel.classList.contains('collapsed'));
       });
 
       document.getElementById('btnSwitchLens').addEventListener('click', async () => {
@@ -1418,10 +1625,10 @@ const usageStr = pct === null
 
       btnStartEl.addEventListener('pointerdown', () => {
         startLongPressed = false;
-        if (isBuffering) {
+        if (isBuffering || speedModeArmed) {
           startLongPressTimer = setTimeout(() => {
             startLongPressed = true;
-            stopRingBuffering();
+            stopSpeedMode();
           }, 1000);
         }
       });
@@ -1435,8 +1642,8 @@ const usageStr = pct === null
           startLongPressed = false;
           return;
         }
-        if (!isBuffering) {
-          startRingBuffering();
+        if (!speedModeArmed) {
+          armSpeedModeAndStart();
         }
       });
 
@@ -1460,6 +1667,8 @@ const usageStr = pct === null
       document.getElementById('btnMark').addEventListener('click', addBookmark);
 
       bindLongPress(document.getElementById('btnExit'), async () => {
+        speedModeArmed = false;
+        speedPaused = false;
         await stopRingBuffering();
         if (stream) {
           stream.getTracks().forEach(t => t.stop());
@@ -1521,7 +1730,7 @@ document.getElementById('mainUsageOpen').addEventListener('click', () => documen
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           refreshCameraFeed();
-          if (isBuffering) requestWakeLock();
+          if (isBuffering || speedModeArmed) requestWakeLock();
         }
       });
 
@@ -1530,6 +1739,7 @@ document.getElementById('mainUsageOpen').addEventListener('click', () => documen
         await initDB();
         updateBufferHUD();
         await startCamera();
+        startGpsWatch();
         try {
           const last = localStorage.getItem('dlStep');
           if (last) { alert('지난 다운로드가 중단된 단계:\n' + last); markStep(''); }
