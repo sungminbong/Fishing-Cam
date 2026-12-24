@@ -33,6 +33,48 @@
     overflow: hidden;
   }
 
+  /* 시작 화면: 가로/세로 모드 선택 오버레이 */
+  #startOrientationOverlay {
+    position: fixed;
+    inset: 0;
+    background: #090e17;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 20px;
+    text-align: center;
+  }
+  #startOrientationOverlay.hidden { display: none; }
+  .start-title { font-size: 24px; font-weight: 800; color: #38bdf8; }
+  .start-desc { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+  .mode-btn-group {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .mode-card {
+    flex: 1;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 14px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .mode-card:active { transform: scale(0.97); border-color: #38bdf8; }
+  .mode-icon { font-size: 36px; }
+  .mode-name { font-size: 16px; font-weight: 800; }
+  .mode-sub { font-size: 11px; color: #94a3b8; line-height: 1.4; }
+
   /* 상단 헤더 */
   header {
     display: flex;
@@ -77,7 +119,7 @@
     background: #111827;
     border-bottom: 1px solid var(--border);
     padding: 10px 12px;
-    max-height: 52dvh;
+    max-height: 55dvh;
     overflow-y: auto;
     font-size: 12px;
     flex-shrink: 0;
@@ -115,6 +157,14 @@
     text-align: center;
   }
 
+  /* 메인 콘텐츠 영역 (세로/가로 방향에 따라 유연하게 배치) */
+  .main-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+
   /* 메인 프리뷰 영역 */
   .preview-wrapper {
     position: relative;
@@ -124,7 +174,7 @@
     align-items: center;
     justify-content: center;
     flex: 1;
-    min-height: 180px;
+    min-height: 160px;
     overflow: hidden;
   }
   canvas#mainCanvas {
@@ -187,7 +237,15 @@
     margin-right: 4px;
   }
   .status-dot.rec { background: var(--red); animation: blink 1s infinite; }
+  .status-dot.paused { background: var(--amber); }
   @keyframes blink { 50% { opacity: 0.2; } }
+
+  /* 하단 패널 영역 */
+  .bottom-section {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
 
   /* 상태 바 */
   .status-bar {
@@ -200,7 +258,6 @@
     color: var(--text-dim);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
   }
 
   /* 저장 현황 바 */
@@ -208,10 +265,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 12px;
+    padding: 7px 12px;
     background: var(--panel);
     font-size: 12px;
-    flex-shrink: 0;
   }
   .btn-bookmark-filter {
     background: #1e293b;
@@ -227,12 +283,11 @@
   /* 하단 컨트롤 그리드 */
   .controls-grid {
     display: grid;
-    grid-template-columns: 1fr 1.1fr 1fr;
+    grid-template-columns: 1fr 1.15fr 1fr;
     gap: 8px;
     padding: 10px;
     background: var(--bg);
-    height: 220px;
-    flex-shrink: 0;
+    height: 210px;
   }
   .ctrl-col-mid {
     display: flex;
@@ -249,17 +304,33 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
     text-align: center;
     padding: 8px;
+    transition: opacity 0.1s, transform 0.1s;
   }
   .btn-dim { background: #1e293b; }
   .btn-bookmark { background: #78350f; border-color: #f59e0b; flex: 1; font-size: 13px; }
-  .btn-rec { background: #0284c7; border-color: #38bdf8; flex: 1.2; }
+  .btn-rec { background: #0284c7; border-color: #38bdf8; flex: 1.25; }
   .btn-rec.active { background: #059669; border-color: #34d399; }
+  .btn-rec.paused-speed { background: #b45309; border-color: #fbbf24; }
   .btn-exit { background: #991b1b; border-color: #ef4444; }
-  .sub-caption { font-size: 10px; font-weight: 500; opacity: 0.85; }
+  .sub-caption { font-size: 10px; font-weight: 500; opacity: 0.9; }
+
+  /* 가로 모드(Landscape) 레이아웃 최적화 */
+  body.landscape-ui .main-body {
+    flex-direction: row;
+  }
+  body.landscape-ui .bottom-section {
+    width: 340px;
+    border-left: 1px solid var(--border);
+    justify-content: space-between;
+  }
+  body.landscape-ui .controls-grid {
+    flex: 1;
+    height: auto;
+  }
 
   /* 절전 오버레이 */
   #dimOverlay {
@@ -271,7 +342,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 16px;
     color: #64748b;
   }
   #dimOverlay.active { display: flex; }
@@ -359,6 +430,24 @@
 </head>
 <body>
 
+<!-- 시작 시 가로/세로 모드 선택 팝업 -->
+<div id="startOrientationOverlay">
+  <div class="start-title">🎣 Fishing Cam</div>
+  <p class="start-desc">촬영할 스마트폰 거치 방향을 선택하세요.<br>(실행 후에도 상단 설정에서 회전/비율 변경 가능)</p>
+  <div class="mode-btn-group">
+    <button class="mode-card" id="btnChoosePortrait">
+      <span class="mode-icon">📱</span>
+      <span class="mode-name">세로 모드</span>
+      <span class="mode-sub">폰을 세로로 거치<br>4:3 비율 · 0° 기본</span>
+    </button>
+    <button class="mode-card" id="btnChooseLandscape">
+      <span class="mode-icon">📲</span>
+      <span class="mode-name">가로 모드</span>
+      <span class="mode-sub">폰을 가로로 거치<br>16:9 와이드 · 우측 조작</span>
+    </button>
+  </div>
+</div>
+
 <header>
   <h1>Fishing Cam</h1>
   <div class="top-btns">
@@ -435,12 +524,12 @@
       <input type="number" id="inpMaxGb" value="5" min="1" max="50">
     </div>
     <div class="input-box">
-      <label>기준 속도(km/h)</label>
+      <label>이동 정지 속도(km/h)</label>
       <input type="number" id="inpSpeedLimit" value="5" min="1" max="50">
     </div>
   </div>
 
-  <div class="set-group" style="display:flex; gap:12px; align-items:center;">
+  <div class="set-group" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
     <div>
       <span class="set-label">소리 녹음</span>
       <div class="chip-row" id="audioChips">
@@ -449,10 +538,10 @@
       </div>
     </div>
     <div>
-      <span class="set-label">속도 자동정지</span>
+      <span class="set-label">GPS 속도 자동일시정지</span>
       <div class="chip-row" id="speedChips">
-        <button class="chip" data-val="on">켜기</button>
-        <button class="chip selected" data-val="off">끄기</button>
+        <button class="chip selected" data-val="on">켜기</button>
+        <button class="chip" data-val="off">끄기</button>
       </div>
     </div>
     <div>
@@ -462,71 +551,74 @@
   </div>
 </div>
 
-<!-- 미리보기 캔버스 -->
-<div class="preview-wrapper">
-  <video id="hiddenVideo" autoplay playsinline muted style="display:none;"></video>
-  <canvas id="mainCanvas" width="680" height="510"></canvas>
+<div class="main-body">
+  <!-- 미리보기 캔버스 -->
+  <div class="preview-wrapper">
+    <video id="hiddenVideo" autoplay playsinline muted style="display:none;"></video>
+    <canvas id="mainCanvas" width="680" height="510"></canvas>
 
-  <div id="previewOffNotice">
-    <span style="font-size:24px;">⬛</span>
-    <strong>영상 화면 출력 OFF (배터리 절약 중)</strong>
-    <span style="font-size:11px;">백그라운드 녹화 및 버퍼링은 정상 작동합니다</span>
+    <div id="previewOffNotice">
+      <span style="font-size:24px;">⬛</span>
+      <strong>영상 화면 출력 OFF (배터리 절약 중)</strong>
+      <span style="font-size:11px;">백그라운드 녹화 및 버퍼링은 정상 작동합니다</span>
+    </div>
+
+    <div class="hud-top-left">
+      <div><span class="status-dot" id="recDot"></span><strong id="recStateText">대기 중</strong> · <span id="recTimer">00:00</span></div>
+      <div>버퍼: <span id="bufText">0.0 / 50.0 MB (0%)</span></div>
+      <div id="camNameText" style="color:#38bdf8;">초광각(0.5x) 탐색 중...</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="resOutText">출력: 680x510 (4:3)</div>
+      <div id="zoomOutText">배율: 0.5x 강제</div>
+      <div id="gpsHudText" style="color:#34d399;">GPS: 수신 대기</div>
+    </div>
   </div>
 
-  <div class="hud-top-left">
-    <div><span class="status-dot" id="recDot"></span><strong id="recStateText">대기 중</strong> · <span id="recTimer">00:00</span></div>
-    <div>버퍼: <span id="bufText">0.0 / 50.0 MB (0%)</span></div>
-    <div id="camNameText" style="color:#38bdf8;">초광각(0.5x) 탐색 중...</div>
+  <!-- 하단 정보 및 컨트롤 영역 -->
+  <div class="bottom-section">
+    <div class="status-bar">
+      <span id="bottomMsg">초광각(0.5x) 렌즈 초기화 완료</span>
+      <span id="dbStatus">저장소: 내부DB 준비됨</span>
+    </div>
+
+    <div class="storage-bar">
+      <div>저장된 영상: <strong id="savedSummary">0개 · 0.00 / 5GB (0%)</strong></div>
+      <button class="btn-bookmark-filter" id="btnKeepBookmarksOnly">🔖 세트만 남기기</button>
+    </div>
+
+    <div class="controls-grid">
+      <button class="big-btn btn-dim" id="btnDimScreen">
+        <span style="font-size:22px;">☀️</span>
+        <span>절전</span>
+        <span class="sub-caption">화면 어둡게</span>
+      </button>
+
+      <div class="ctrl-col-mid">
+        <button class="big-btn btn-bookmark" id="btnBookmark">
+          <span>🔖 책갈피 (히트!)</span>
+          <span class="sub-caption" id="bmStatusText">현재 영상 표시</span>
+        </button>
+        <button class="big-btn btn-rec" id="btnToggleRec">
+          <span id="recBtnTitle">▶ 감시 시작</span>
+          <span class="sub-caption" id="recBtnSub">터치하여 시작</span>
+        </button>
+      </div>
+
+      <button class="big-btn btn-exit" id="btnExitApp">
+        <span style="font-size:20px;">⏻</span>
+        <span>종료 (1초)</span>
+        <span class="sub-caption">길게 눌러 종료</span>
+      </button>
+    </div>
   </div>
-
-  <div class="hud-top-right">
-    <div id="resOutText">출력: 680x510 (4:3)</div>
-    <div id="zoomOutText">배율: 0.5x 강제</div>
-    <div id="autoSaveText">99%에서 자동 저장</div>
-  </div>
-</div>
-
-<!-- 하단 상태 텍스트 -->
-<div class="status-bar">
-  <span id="bottomMsg">초광각(0.5x) 렌즈 초기화 완료</span>
-  <span id="dbStatus">저장소: 내부DB 준비됨</span>
-</div>
-
-<!-- 저장 용량 요약 -->
-<div class="storage-bar">
-  <div>저장된 영상: <strong id="savedSummary">0개 · 0.00 / 5GB (0%)</strong></div>
-  <button class="btn-bookmark-filter" id="btnKeepBookmarksOnly">🔖 세트만 남기기</button>
-</div>
-
-<!-- 하단 3열 대형 버튼 -->
-<div class="controls-grid">
-  <button class="big-btn btn-dim" id="btnDimScreen">
-    <span style="font-size:22px;">☀️</span>
-    <span>절전</span>
-    <span class="sub-caption">화면 어둡게</span>
-  </button>
-
-  <div class="ctrl-col-mid">
-    <button class="big-btn btn-bookmark" id="btnBookmark">
-      <span>🔖 책갈피 (히트!)</span>
-      <span class="sub-caption" id="bmStatusText">현재 영상 표시</span>
-    </button>
-    <button class="big-btn btn-rec" id="btnToggleRec">
-      <span id="recBtnTitle">▶ 감시 시작</span>
-      <span class="sub-caption" id="recBtnSub">99% 자동 저장</span>
-    </button>
-  </div>
-
-  <button class="big-btn btn-exit" id="btnExitApp">
-    <span style="font-size:20px;">⏻</span>
-    <span>종료 (1초)</span>
-    <span class="sub-caption">길게 눌러 종료</span>
-  </button>
 </div>
 
 <!-- 절전 오버레이 -->
 <div id="dimOverlay">
   <p id="dimBufStatus">버퍼 상태: 대기 중</p>
+  <p id="dimGpsStatus">GPS 속도: 0.0 km/h</p>
   <p>절전 중입니다. 아래 버튼을 누르면 화면이 켜집니다.</p>
   <button id="wakeBtn">조명 원복</button>
 </div>
@@ -560,8 +652,8 @@
 
 <script>
 (() => {
-  // 상태 변수
   const state = {
+    orientationMode: 'portrait', // 'portrait' or 'landscape'
     aspect: '4:3',
     rotate: 0,
     fit: 'cover',
@@ -572,9 +664,13 @@
     savePct: 99,
     maxGb: 5,
     audio: false,
-    speedStop: false,
+    speedStop: true,
     speedLimit: 5,
-    isRecording: false,
+    currentSpeedKmh: 0,
+    gpsActive: false,
+    userMonitoringActive: false, // 사용자가 감시 시작을 켠 상태인지 여부
+    isRecording: false,          // 실제 MediaRecorder가 녹화 중인지 여부
+    pausedBySpeed: false,        // 속도 초과로 인해 자동 일시정지된 상태인지 여부
     isPreviewOn: true,
     isBookmarked: false,
     recStartTime: 0,
@@ -582,17 +678,44 @@
     currentDeviceIdx: 0,
     stream: null,
     mediaRecorder: null,
-    chunks: [], // { blob, size, time }
+    chunks: [],
     totalBufferBytes: 0,
     db: null
   };
 
-  // DOM 요소
   const video = document.getElementById('hiddenVideo');
   const canvas = document.getElementById('mainCanvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const btnPreviewToggle = document.getElementById('btnPreviewToggle');
   const previewOffNotice = document.getElementById('previewOffNotice');
+
+  // 시작 시 가로/세로 모드 선택 처리
+  function applyStartOrientation(mode) {
+    state.orientationMode = mode;
+    document.getElementById('startOrientationOverlay').classList.add('hidden');
+    if (mode === 'landscape') {
+      document.body.classList.add('landscape-ui');
+      selectChip('aspectChips', '16:9');
+      state.aspect = '16:9';
+    } else {
+      document.body.classList.remove('landscape-ui');
+      selectChip('aspectChips', '4:3');
+      state.aspect = '4:3';
+    }
+    updateCanvasDimensions();
+    initCamera();
+    initGPS();
+  }
+
+  function selectChip(groupId, val) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('selected', c.dataset.val === String(val));
+    });
+  }
+
+  document.getElementById('btnChoosePortrait').addEventListener('click', () => applyStartOrientation('portrait'));
+  document.getElementById('btnChooseLandscape').addEventListener('click', () => applyStartOrientation('landscape'));
 
   // IndexedDB 초기화
   function initDB() {
@@ -613,7 +736,71 @@
     };
   }
 
-  // 영상 출력 ON/OFF 토글 (배터리 테스트용 핵심 기능)
+  // GPS 속도 연동 및 자동 일시정지/재개 로직
+  function initGPS() {
+    if (!('geolocation' in navigator)) {
+      document.getElementById('gpsHudText').innerText = 'GPS: 미지원 기기';
+      return;
+    }
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        state.gpsActive = true;
+        // coords.speed는 m/s 단위 -> km/h 변환 (* 3.6)
+        const speedMs = pos.coords.speed;
+        const kmh = (speedMs !== null && speedMs >= 0) ? (speedMs * 3.6) : 0;
+        state.currentSpeedKmh = kmh;
+
+        const speedStr = kmh.toFixed(1);
+        document.getElementById('gpsHudText').innerText = `GPS: ${speedStr} km/h`;
+        document.getElementById('dimGpsStatus').innerText = `GPS 속도: ${speedStr} km/h (기준: ${state.speedLimit} km/h)`;
+
+        handleSpeedAutomation(kmh);
+      },
+      (err) => {
+        state.gpsActive = false;
+        document.getElementById('gpsHudText').innerText = 'GPS: 신호 약함/권한필요';
+      },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+    );
+  }
+
+  function handleSpeedAutomation(kmh) {
+    if (!state.speedStop || !state.userMonitoringActive) return;
+
+    const limit = parseFloat(document.getElementById('inpSpeedLimit').value) || 5;
+    state.speedLimit = limit;
+
+    if (kmh > limit) {
+      // 기준 속도 초과 이동 중 -> 자동 일시정지
+      if (state.isRecording && !state.pausedBySpeed) {
+        pauseRecordingBySpeed(kmh, limit);
+      }
+    } else {
+      // 기준 속도 이하로 감속 -> 자동 촬영 재개
+      if (!state.isRecording && state.pausedBySpeed) {
+        resumeRecordingBySpeed(kmh, limit);
+      }
+    }
+  }
+
+  function pauseRecordingBySpeed(kmh, limit) {
+    state.pausedBySpeed = true;
+    stopMediaRecorderOnly();
+    document.getElementById('recDot').className = 'status-dot paused';
+    document.getElementById('recStateText').innerText = `이동중 자동일시정지 (${kmh.toFixed(1)}km/h)`;
+    document.getElementById('btnToggleRec').className = 'big-btn btn-rec paused-speed';
+    document.getElementById('recBtnTitle').innerText = '⏸ 이동 중 일시정지';
+    document.getElementById('recBtnSub').innerText = `${limit}km/h 이하 시 자동재개 (1초 꾹 중지)`;
+    document.getElementById('bottomMsg').innerText = `속도 ${kmh.toFixed(1)}km/h 초과로 촬영 자동 일시정지됨`;
+  }
+
+  function resumeRecordingBySpeed(kmh, limit) {
+    state.pausedBySpeed = false;
+    startMediaRecorderOnly();
+    document.getElementById('bottomMsg').innerText = `속도 ${kmh.toFixed(1)}km/h 이하 감지: 촬영 자동 재개`;
+  }
+
+  // 영상 출력 ON/OFF 토글
   function setPreviewDisplay(on) {
     state.isPreviewOn = on;
     if (on) {
@@ -628,10 +815,7 @@
       btnPreviewToggle.className = 'btn-top off';
     }
   }
-
-  btnPreviewToggle.addEventListener('click', () => {
-    setPreviewDisplay(!state.isPreviewOn);
-  });
+  btnPreviewToggle.addEventListener('click', () => setPreviewDisplay(!state.isPreviewOn));
 
   // 캔버스 해상도 및 비율 계산
   function updateCanvasDimensions() {
@@ -665,7 +849,6 @@
       video.srcObject = state.stream;
       await video.play();
 
-      // 후면 카메라 목록 갱신 및 초광각(0.5x) 우선 선택
       const devices = await navigator.mediaDevices.enumerateDevices();
       state.videoDevices = devices.filter(d => d.kind === 'videoinput');
 
@@ -679,7 +862,6 @@
         }
       }
 
-      // 최소 줌(0.5x) 적용 시도
       const track = state.stream.getVideoTracks()[0];
       const caps = track.getCapabilities ? track.getCapabilities() : {};
       if (caps.zoom) {
@@ -698,7 +880,7 @@
     }
   }
 
-  // 렌더링 루프 (타임스탬프 각인 포함)
+  // 렌더링 루프 (시간 2배 확대 각인 + 우측 하단 속도 표시)
   function renderLoop() {
     if (video.readyState >= 2) {
       const cw = canvas.width;
@@ -728,57 +910,134 @@
           sy = (vh - sh) / 2;
         }
       } else {
-        // contain
         let dw = drawW, dh = drawH;
         if (vRatio > cRatio) dh = drawW / vRatio;
         else dw = drawH * vRatio;
         ctx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
-        drawTimestamp();
+        drawOverlaysOnCanvas();
         requestAnimationFrame(renderLoop);
         return;
       }
 
       ctx.drawImage(video, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
-      drawTimestamp();
+      drawOverlaysOnCanvas();
     }
     requestAnimationFrame(renderLoop);
   }
 
-  function drawTimestamp() {
+  function drawOverlaysOnCanvas() {
+    const cw = canvas.width;
+    const ch = canvas.height;
     const now = new Date();
     const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ` +
                `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(8, canvas.height - 26, 175, 20);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText(ts, 14, canvas.height - 12);
 
+    // 좌측 하단 시간 각인 (기존 12px -> 2배 크기 24px로 확대)
+    ctx.font = 'bold 24px monospace';
+    const tsMetrics = ctx.measureText(ts);
+    const tsBoxW = tsMetrics.width + 20;
+    const tsBoxH = 36;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(10, ch - tsBoxH - 10, tsBoxW, tsBoxH);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(ts, 20, ch - 19);
+
+    // 책갈피(HIT) 배지 표시
     if (state.isBookmarked) {
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(190, canvas.height - 26, 65, 20);
-      ctx.fillStyle = '#000';
-      ctx.fillText('★ HIT', 196, canvas.height - 12);
+      ctx.fillRect(10, ch - (tsBoxH * 2) - 18, 110, 32);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('★ HIT', 20, ch - tsBoxH - 25);
     }
+
+    // 우측 하단 현재 속도(km/h) 표시
+    const speedText = `${state.currentSpeedKmh.toFixed(1)} km/h`;
+    ctx.font = 'bold 24px monospace';
+    const spMetrics = ctx.measureText(speedText);
+    const spBoxW = spMetrics.width + 20;
+    const spBoxH = 36;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(cw - spBoxW - 10, ch - spBoxH - 10, spBoxW, spBoxH);
+    ctx.fillStyle = state.pausedBySpeed ? '#fbbf24' : '#38bdf8';
+    ctx.fillText(speedText, cw - spBoxW, ch - 19);
   }
 
-  // FIFO 링 버퍼 녹화 시작/중지
-  function toggleRecording() {
-    if (state.isRecording) {
-      stopRecording(true);
+  // 감시 시작 (즉시 터치) vs 일시정지/중지 (1초 롱키) 제어
+  const btnToggleRec = document.getElementById('btnToggleRec');
+  let recHoldTimer = null;
+  let recHoldTriggered = false;
+
+  const onRecPressStart = (e) => {
+    if (e.type === 'touchstart') e.preventDefault();
+    recHoldTriggered = false;
+
+    if (!state.userMonitoringActive) {
+      // 대기 상태에서는 즉시 감시 시작
+      startUserMonitoring();
     } else {
-      startRecording();
+      // 이미 감시 중일 때는 1초간 길게 눌러야 일시정지(중지) 동작
+      btnToggleRec.style.opacity = '0.7';
+      document.getElementById('recBtnSub').innerText = '1초간 계속 누르세요...';
+      recHoldTimer = setTimeout(() => {
+        recHoldTriggered = true;
+        btnToggleRec.style.opacity = '1';
+        stopUserMonitoring();
+      }, 1000);
+    }
+  };
+
+  const onRecPressEnd = () => {
+    clearTimeout(recHoldTimer);
+    btnToggleRec.style.opacity = '1';
+    if (state.userMonitoringActive && !recHoldTriggered) {
+      // 1초 미만으로 짧게 눌렀을 때 안내 문구 복원
+      if (state.pausedBySpeed) {
+        document.getElementById('recBtnSub').innerText = `${state.speedLimit}km/h 이하 시 자동재개 (1초 꾹 중지)`;
+      } else {
+        document.getElementById('recBtnSub').innerText = '일시정지하려면 1초간 길게 누름';
+      }
+    }
+  };
+
+  btnToggleRec.addEventListener('mousedown', onRecPressStart);
+  btnToggleRec.addEventListener('touchstart', onRecPressStart, { passive: false });
+  btnToggleRec.addEventListener('mouseup', onRecPressEnd);
+  btnToggleRec.addEventListener('mouseleave', onRecPressEnd);
+  btnToggleRec.addEventListener('touchend', onRecPressEnd);
+
+  function startUserMonitoring() {
+    if (!state.stream) return alert('카메라가 준비되지 않았습니다.');
+    state.userMonitoringActive = true;
+    state.pausedBySpeed = false;
+    state.recStartTime = Date.now();
+
+    // 시작 시 이미 기준 속도 이상이면 바로 속도 일시정지 모드로 진입
+    if (state.speedStop && state.currentSpeedKmh > state.speedLimit) {
+      pauseRecordingBySpeed(state.currentSpeedKmh, state.speedLimit);
+    } else {
+      startMediaRecorderOnly();
     }
   }
 
-  function startRecording() {
-    if (!state.stream) return alert('카메라가 준비되지 않았습니다.');
-    state.chunks = [];
-    state.totalBufferBytes = 0;
-    state.isBookmarked = false;
-    state.recStartTime = Date.now();
+  function stopUserMonitoring() {
+    state.userMonitoringActive = false;
+    state.pausedBySpeed = false;
+    stopMediaRecorderOnly(true);
+
+    document.getElementById('recDot').className = 'status-dot';
+    document.getElementById('recStateText').innerText = '일시정지 (대기)';
+    btnToggleRec.className = 'big-btn btn-rec';
+    document.getElementById('recBtnTitle').innerText = '▶ 감시 시작';
+    document.getElementById('recBtnSub').innerText = '터치하여 시작';
+    document.getElementById('recTimer').innerText = '00:00';
+    document.getElementById('bottomMsg').innerText = '사용자 조작으로 감시가 일시정지되었습니다.';
+  }
+
+  function startMediaRecorderOnly() {
+    if (state.isRecording || !state.stream) return;
     state.bufferMaxMB = parseInt(document.querySelector('#bufferChips .selected').dataset.val) || 50;
     state.savePct = parseInt(document.getElementById('inpSavePct').value) || 99;
     state.bitrate = parseFloat(document.getElementById('inpBitrate').value) || 2.5;
@@ -803,11 +1062,9 @@
         const maxBytes = state.bufferMaxMB * 1024 * 1024;
         const pct = (state.totalBufferBytes / maxBytes) * 100;
 
-        // 지정된 % 도달 시 자동 저장 후 버퍼 초기화
         if (pct >= state.savePct) {
-          flushBufferToDB(true);
+          flushBufferToDB();
         } else {
-          // FIFO 초과분 제거
           while (state.totalBufferBytes > maxBytes && state.chunks.length > 1) {
             const removed = state.chunks.shift();
             state.totalBufferBytes -= removed.size;
@@ -817,33 +1074,29 @@
       }
     };
 
-    state.mediaRecorder.start(1000); // 1초 단위 청크 수집
+    state.mediaRecorder.start(1000);
     state.isRecording = true;
 
-    document.getElementById('recDot').classList.add('rec');
+    document.getElementById('recDot').className = 'status-dot rec';
     document.getElementById('recStateText').innerText = '감시 녹화 중';
-    document.getElementById('btnToggleRec').classList.add('active');
-    document.getElementById('recBtnTitle').innerText = '⏹ 감시 중지 (저장)';
+    btnToggleRec.className = 'big-btn btn-rec active';
+    document.getElementById('recBtnTitle').innerText = '⏸ 일시정지 (1초)';
+    document.getElementById('recBtnSub').innerText = '일시정지하려면 1초간 길게 누름';
     document.getElementById('bmStatusText').innerText = '터치 시 중요 영상 표시';
   }
 
-  function stopRecording(saveRemaining = false) {
+  function stopMediaRecorderOnly(saveRemaining = false) {
     state.isRecording = false;
     if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
       state.mediaRecorder.stop();
     }
     if (saveRemaining && state.chunks.length > 0) {
-      setTimeout(() => flushBufferToDB(false), 300);
+      setTimeout(() => flushBufferToDB(), 300);
     }
-    document.getElementById('recDot').classList.remove('rec');
-    document.getElementById('recStateText').innerText = '대기 중';
-    document.getElementById('btnToggleRec').classList.remove('active');
-    document.getElementById('recBtnTitle').innerText = '▶ 감시 시작';
-    document.getElementById('recTimer').innerText = '00:00';
   }
 
   // 버퍼 데이터를 IndexedDB에 저장
-  function flushBufferToDB(continueRec) {
+  function flushBufferToDB() {
     if (!state.db || state.chunks.length === 0) return;
     const mime = state.mediaRecorder ? state.mediaRecorder.mimeType : 'video/webm';
     const ext = mime.includes('mp4') ? 'mp4' : 'webm';
@@ -853,8 +1106,7 @@
     const fname = `FishingCam_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}.${ext}`;
 
     const tx = state.db.transaction('videos', 'readwrite');
-    const store = tx.objectStore('videos');
-    store.add({
+    tx.objectStore('videos').add({
       name: fname,
       blob: fullBlob,
       size: fullBlob.size,
@@ -863,11 +1115,10 @@
     });
 
     tx.oncomplete = () => {
-      document.getElementById('bottomMsg').innerText = `자동 저장됨: ${fname}`;
+      document.getElementById('bottomMsg').innerText = `저장 완료: ${fname}`;
       updateStorageSummary();
     };
 
-    // 버퍼 비우기
     state.chunks = [];
     state.totalBufferBytes = 0;
     state.isBookmarked = false;
@@ -880,7 +1131,7 @@
     const pct = Math.min(100, Math.round((state.totalBufferBytes / (state.bufferMaxMB * 1024 * 1024)) * 100));
     const text = `${mb} / ${state.bufferMaxMB}.0 MB (${pct}%)`;
     document.getElementById('bufText').innerText = text;
-    document.getElementById('dimBufStatus').innerText = `버퍼 상태: ${state.isRecording ? '녹화 중' : '대기 중'} (${text})`;
+    document.getElementById('dimBufStatus').innerText = `버퍼 상태: ${state.isRecording ? '녹화 중' : (state.pausedBySpeed ? '이동중 자동일시정지' : '대기 중')} (${text})`;
   }
 
   // 타이머 업데이트
@@ -896,9 +1147,8 @@
   function updateStorageSummary() {
     if (!state.db) return;
     const tx = state.db.transaction('videos', 'readonly');
-    const req = tx.objectStore('videos').getAll();
-    req.onsuccess = () => {
-      const list = req.result || [];
+    tx.objectStore('videos').getAll().onsuccess = (e) => {
+      const list = e.target.result || [];
       const totalBytes = list.reduce((acc, item) => acc + item.size, 0);
       const gb = (totalBytes / (1024 ** 3)).toFixed(2);
       const maxGb = parseFloat(document.getElementById('inpMaxGb').value) || 5;
@@ -912,7 +1162,7 @@
 
   // 책갈피 버튼
   document.getElementById('btnBookmark').addEventListener('click', () => {
-    if (!state.isRecording) {
+    if (!state.isRecording && state.chunks.length === 0) {
       alert('감시 시작 후 책갈피를 누르면 현재 버퍼 영상이 중요(히트) 영상으로 표시됩니다.');
       return;
     }
@@ -932,10 +1182,12 @@
   // 1초 길게 눌러 종료
   let exitTimer = null;
   const btnExit = document.getElementById('btnExitApp');
-  const startExitHold = () => {
+  const startExitHold = (e) => {
+    if (e.type === 'touchstart') e.preventDefault();
     btnExit.style.opacity = '0.7';
     exitTimer = setTimeout(() => {
-      stopRecording(true);
+      state.userMonitoringActive = false;
+      stopMediaRecorderOnly(true);
       if (state.stream) state.stream.getTracks().forEach(t => t.stop());
       document.getElementById('exitOverlay').classList.add('active');
     }, 1000);
@@ -945,7 +1197,7 @@
     clearTimeout(exitTimer);
   };
   btnExit.addEventListener('mousedown', startExitHold);
-  btnExit.addEventListener('touchstart', startExitHold);
+  btnExit.addEventListener('touchstart', startExitHold, { passive: false });
   btnExit.addEventListener('mouseup', cancelExitHold);
   btnExit.addEventListener('mouseleave', cancelExitHold);
   btnExit.addEventListener('touchend', cancelExitHold);
@@ -961,7 +1213,6 @@
       initCamera(state.videoDevices[state.currentDeviceIdx].deviceId);
     }
   });
-  document.getElementById('btnToggleRec').addEventListener('click', toggleRecording);
 
   function bindChipGroup(containerId, callback) {
     const container = document.getElementById(containerId);
@@ -979,12 +1230,15 @@
   bindChipGroup('fitChips', (v) => { state.fit = v; });
   bindChipGroup('bufferChips', (v) => { state.bufferMaxMB = parseInt(v); updateBufferHUD(); });
   bindChipGroup('audioChips', (v) => { state.audio = (v === 'on'); initCamera(); });
-  bindChipGroup('speedChips', (v) => { state.speedStop = (v === 'on'); });
+  bindChipGroup('speedChips', (v) => {
+    state.speedStop = (v === 'on');
+    if (!state.speedStop && state.pausedBySpeed && state.userMonitoringActive) {
+      resumeRecordingBySpeed(state.currentSpeedKmh, state.speedLimit);
+    }
+  });
   document.getElementById('inpRes').addEventListener('change', updateCanvasDimensions);
-  document.getElementById('inpSavePct').addEventListener('change', (e) => {
-    state.savePct = parseInt(e.target.value) || 99;
-    document.getElementById('autoSaveText').innerText = `${state.savePct}%에서 자동 저장`;
-    document.getElementById('recBtnSub').innerText = `${state.savePct}% 자동 저장`;
+  document.getElementById('inpSpeedLimit').addEventListener('change', (e) => {
+    state.speedLimit = parseFloat(e.target.value) || 5;
   });
 
   // 목록 모달 제어
@@ -1076,10 +1330,8 @@
   document.getElementById('btnKeepBookmarksOnly').addEventListener('click', deleteNonBookmarked);
   document.getElementById('btnModalBookmarkOnly').addEventListener('click', deleteNonBookmarked);
 
-  // 시작 실행
+  // 초기화 (카메라와 GPS는 모드 선택 직후 실행)
   initDB();
-  updateCanvasDimensions();
-  initCamera();
   requestAnimationFrame(renderLoop);
 })();
 </script>
