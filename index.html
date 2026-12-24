@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>와이드 블랙박스</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #151c28;
+      --border: #263245;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* 절전 오버레이 */
+    #powerSaveOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 40px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    #powerSaveOverlay.active { display: flex; }
+    #powerSaveOverlay > * { transition: opacity 0.6s; }
+    #powerSaveOverlay.faded > * { opacity: 0; }
+    #restoreBrightBtn {
+      margin-top: 14px;
+      padding: 12px 24px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-mini {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:active { opacity: 0.7; }
+
+    /* 설정 패널 (Default 숨김: collapsed) */
+    #settingsPanel {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #settingsPanel.collapsed { display: none; }
+    select, .setting-chip {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      outline: none;
+    }
+    .setting-chip.active {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      font-weight: 700;
+    }
+
+    /* 프리뷰 영역 (75% 크기) */
+    .preview-wrap {
+      position: relative;
+      flex: 1;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+    video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+    canvas {
+      max-width: 75%;
+      max-height: 75%;
+      background: #050505;
+      object-fit: contain;
+      border: 1px solid #1e293b;
+      border-radius: 4px;
+    }
+
+    /* 상단 상태 오버레이 */
+    .hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 6px;
+    }
+    .badge {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.35;
+      backdrop-filter: blur(4px);
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      margin-right: 4px;
+    }
+    .rec-dot.recording {
+      background: #ef4444;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+
+    /* 버퍼 게이지 바 */
+    .buf-gauge-wrap {
+      margin-top: 3px;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .buf-gauge-fill {
+      height: 100%;
+      width: 0%;
+      background: #10b981;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* 진단 로그 바 */
+    .diag-bar {
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 하단 3대 메인 컨트롤 버튼 */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      background: var(--panel);
+      height: 92px;
+      flex-shrink: 0;
+    }
+    .ctrl-btn {
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .ctrl-btn span.sub { font-size: 10.5px; font-weight: 400; opacity: 0.88; }
+    .ctrl-btn:active { transform: scale(0.98); }
+
+    #btnBright { background: #334155; }
+    #btnStart { background: var(--primary); }
+    #btnStart.event-mode { background: #0d9488; }
+    #btnExit { background: var(--danger); }
+
+    /* 파일 목록 모달 */
+    #fileModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 5000;
+      flex-direction: column;
+      padding: 14px;
+    }
+    #fileModal.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { margin: 0; font-size: 15px; }
+    .modal-tools {
+      padding: 8px 12px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+    }
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-weight: 700; color: #f8fafc; word-break: break-all; }
+    .file-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .bm-tag {
+      display: inline-block;
+      background: #0f766e;
+      color: #ccfbf1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      margin-left: 4px;
+    }
+
+    /* 종료 화면 */
+    #exitScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #05080f;
+      z-index: 10000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    #exitScreen.active { display: flex; }
+      .controls-grid { display:grid; grid-template-columns:1.3fr 1fr 1.3fr; grid-template-rows:1fr 1fr; column-gap:12px; row-gap:24px; height:min(38vh,320px); padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:#f2f1ec; box-sizing:border-box; flex-shrink:0; }
+    .controls-grid .ctrl-btn, .controls-grid #btnStart, .controls-grid #btnStart.event-mode { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:0; padding:4px; background:#fff; color:#222; border:1px solid #dddad2; border-radius:30px; font-size:15px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,.08); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+    .controls-grid #btnBright { grid-column:1; grid-row:1 / 3; }
+    .controls-grid #btnMark { grid-column:2; grid-row:1; background:#fdf0ee; border:2px solid #c8372d; }
+    .controls-grid #btnStart { grid-column:2; grid-row:2; }
+    .controls-grid #btnExit { grid-column:3; grid-row:1 / 3; }
+    .controls-grid .ctrl-btn:active { transform:scale(.97); }
+    .controls-grid svg { width:28px; height:28px; fill:#c8372d; }
+    .controls-grid #btnBright svg, .controls-grid #btnExit svg { width:44px; height:44px; }
+    .controls-grid svg .line { fill:none; stroke:#c8372d; stroke-width:2.4; stroke-linecap:round; }
+    .controls-grid .sub { display:none; }
+    .controls-grid .ico-pause, .controls-grid .event-mode .ico-play { display:none; }
+    .controls-grid .event-mode .ico-pause { display:block; }
+  </style>
+<style>
+:root{--bg:#111419;--panel:#1b2028;--line:#2d343f;--ink:#eef0f3;--dim:#8b93a1;--gold:#d9b779;--rec:#e5484d}
+body{background:var(--bg)!important;color:var(--ink);font-family:system-ui,"Noto Sans CJK KR",sans-serif}
+header{background:var(--bg)!important;border:0!important;padding:12px 14px!important;flex-wrap:wrap;gap:8px}
+header h1{color:var(--ink)!important;font-size:17px!important;border-left:3px solid var(--gold);padding-left:9px}
+.header-actions{gap:6px!important}
+.header-actions .btn-mini{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:10px!important;padding:9px 10px!important;font-size:12px!important}
+#fileCountBadge{color:var(--gold)}
+#settingsPanel:not(.collapsed){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:12px!important;background:var(--panel)!important;border:0!important}
+.f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--dim);min-width:0}
+.f select,.f input{width:100%;box-sizing:border-box;height:36px;font-size:15px!important;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:0 8px!important}
+#btnSwitchLens{grid-column:1/-1!important;height:38px;background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important;border-radius:10px}
+.preview-wrap{margin:0 10px;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.badge{background:rgba(12,14,18,.68)!important;border:0!important;border-radius:12px!important;font-size:11px}
+#cameraInfoText,#zoomBadgeText{display:none}
+.diag-bar{background:var(--bg)!important;color:var(--dim)!important;border:0!important}
+#mainUsage{background:var(--bg)!important;padding:4px 10px!important}
+#mainUsage>div{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#mainUsageOpen,#mainUsageOpen .usage-text{color:var(--ink)!important}
+.usage-fill{background:var(--gold)}
+#mainUsage .btn-keep-marked{background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important}
+.controls-grid{display:grid!important;grid-template-columns:1fr 1fr 1.5fr 1fr!important;grid-template-rows:auto!important;gap:8px!important;align-items:center;background:var(--bg)!important;padding:10px 10px 16px!important;height:auto!important}
+.controls-grid .ctrl-btn{grid-area:auto!important;height:80px!important;min-height:0!important;padding:4px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:18px!important;color:var(--ink)!important;box-shadow:none!important;font-size:12px!important}
+.controls-grid .ctrl-btn span{font-size:12px!important}
+.controls-grid svg{width:24px!important;height:24px!important;fill:var(--gold)!important}
+.controls-grid svg .line{fill:none!important;stroke:var(--gold)!important;stroke-width:2}
+.controls-grid #btnStart{width:108px;height:108px!important;justify-self:center;border-radius:50%!important;background:var(--rec)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 3px var(--rec)!important}
+.controls-grid #btnStart svg{fill:#fff!important}
+.controls-grid #btnStart .sub{display:none}
+.controls-grid .sub{font-size:9px!important;color:var(--dim)!important}
+.modal-box{background:var(--panel)!important;border:1px solid var(--line)!important}
+#mainUsageOpen>div:first-child{flex-direction:column;gap:2px!important}
+#mainUsageOpen>div:last-child,.modal-box .usage-fill{max-width:100%}
+#mainUsageOpen>div:last-child{background:var(--line)!important}
+.diag-bar{font-size:11px;gap:8px}
+#storageInfoText{display:none}
+header h1{width:100%;margin:0}
+.header-actions{width:100%;display:grid!important;grid-template-columns:1fr 1fr 1fr 1.7fr}
+.header-actions .btn-mini{white-space:nowrap}
+#btnOpenFiles{background:var(--gold)!important;color:#111419!important;font-weight:700}
+#fileCountBadge{color:#111419}
+.preview-wrap{margin:0 4px;border-radius:12px}
+.preview-wrap canvas{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border:0;border-radius:0}
+.controls-grid .ctrl-btn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 감시 중: 감시 버튼은 작게, 책갈피는 크고 둥글게 */
+.controls-grid:has(#btnStart.event-mode){grid-template-columns:1fr 1.5fr 1fr 1fr!important}
+.controls-grid #btnStart.event-mode{width:auto;height:80px!important;justify-self:stretch;border-radius:18px!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.controls-grid #btnStart.event-mode svg{fill:var(--gold)!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark{width:108px;height:108px!important;justify-self:center;border-radius:50%!important;background:var(--rec)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 3px var(--rec)!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark svg{fill:#fff!important}
+.controls-grid:has(#btnStart.event-mode) #btnMark .sub{color:#fff!important}
+#settingsPanel:not(.collapsed){max-height:62dvh;overflow-y:auto}
+@media (orientation:landscape){
+  header{padding:6px 12px!important}
+  header h1{width:auto}
+  .header-actions{width:auto;display:flex!important}
+  #mainUsage{display:none}
+  .controls-grid{padding:6px 10px 10px!important}
+  .controls-grid .ctrl-btn{height:62px!important}
+  .controls-grid #btnStart{width:78px;height:78px!important}
+  .controls-grid:has(#btnStart.event-mode) #btnMark{width:78px;height:78px!important}
+}
+</style>
+</head>
+<body>
+
+  <!-- 절전 오버레이 -->
+  <div id="powerSaveOverlay">
+    <div id="overlayBufInfo" style="margin-bottom:6px; color:#94a3b8; font-size:12px;">버퍼 상태: 대기 중</div>
+    <div>화면 OFF · 녹화는 계속됩니다. 화면을 누르면 켜집니다.</div>
+    <button id="restoreBrightBtn">화면 켜기</button>
+  </div>
+
+  <!-- 종료 화면 -->
+  <div id="exitScreen">
+    <h2 style="margin-bottom:8px;">앱이 안전하게 종료되었습니다.</h2>
+    <p style="color:#94a3b8; font-size:13px;">카메라 및 모든 버퍼링이 중지되었습니다.</p>
+    <button class="btn-mini" style="margin-top:16px; padding:10px 20px;" onclick="location.reload()">다시 실행</button>
+  </div>
+
+  <!-- 상단 헤더 -->
+  <header>
+    <h1>Fishing Cam</h1>
+    <div class="header-actions">
+      <button class="btn-mini" id="btnForceWide" style="background:#0f766e; border-color:#14b8a6;" title="초광각 0.5x 강제 전환">광각</button>
+      <button class="btn-mini" id="btnRefreshCam" title="카메라 및 버퍼 새로고침">화상 복구</button>
+      <button class="btn-mini" id="btnToggleSettings">설정</button>
+      <button class="btn-mini" id="btnOpenFiles">저장 목록 <span id="fileCountBadge">0</span></button>
+    </div>
+  </header>
+
+  <!-- 설정 패널 (Default 숨김: collapsed) -->
+  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><label class="f"><span>화면 ON/OFF</span><select id="selScreen"><option value="on" selected>ON (영상 표시)</option><option value="off">OFF (검은 화면)</option></select></label><label class="f"><span>화면 방향</span><select id="selOrientation"><option value="any" selected>자동 회전</option><option value="portrait">세로 고정</option><option value="landscape">가로 고정</option></select></label><label class="f"><span>전체화면</span><select id="selFullscreen"><option value="off" selected>OFF</option><option value="on">ON</option></select></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
+
+  <!-- 카메라 프리뷰 캔버스 -->
+  <main class="preview-wrap">
+    <video id="rawVideo" playsinline muted autoplay></video>
+    <canvas id="outCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="badge" style="min-width: 175px;">
+        <div><span class="rec-dot" id="recDot"></span><strong id="statusText">대기 중</strong> · <span id="timerText">00:00</span></div>
+        <div id="bufferPctText" style="color:#34d399; font-weight:700; margin-top:2px;">버퍼: 0.0 / 50.0 MB (0%)</div>
+        <div class="buf-gauge-wrap"><div class="buf-gauge-fill" id="bufGaugeFill"></div></div>
+        <div id="cameraInfoText" style="color:#93c5fd; margin-top:2px;">초광각(0.5x) 탐색 중...</div>
+      </div>
+      <div class="badge" style="text-align:right;">
+        <div id="outputSpecText">출력: 680x510 (4:3)</div>
+        <div id="zoomBadgeText" style="color:#34d399; font-weight:700;">배율: 0.5x 강제</div>
+        <div id="bufferInfoText" style="color:#5eead4;">99%에서 자동 저장</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 진단 기록 바 -->
+  <div class="diag-bar">
+    <span id="diagText">초광각(0.5x) 렌즈 강제 초기화 중...</span>
+    <span id="storageInfoText">저장소: 확인 중</span>
+  </div>
+
+  <!-- 하단 3버튼 나란히 배치 -->
+  <section id="mainUsage" style="flex-shrink:0; padding:8px 16px 0; background:#f2f1ec;">
+    <div style="display:flex; align-items:center; gap:10px; padding:10px 14px; background:#fff; border:1px solid #dddad2; border-radius:20px; box-shadow:0 2px 8px rgba(0,0,0,.06);">
+      <div id="mainUsageOpen" style="flex:1; min-width:0; color:#222;">
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700;">
+          <span>저장된 영상</span><span class="usage-text" style="font-weight:600; color:#555;">-</span>
+        </div>
+        <div style="height:8px; margin-top:6px; background:#e6e4dc; border-radius:4px; overflow:hidden;">
+          <div class="usage-fill" style="height:100%; width:0; background:#10b981;"></div>
+        </div>
+      </div>
+      <button class="btn-keep-marked" style="flex-shrink:0; padding:9px 12px; font-size:13px; font-weight:700; color:#c8372d; background:#fdf0ee; border:2px solid #c8372d; border-radius:14px;">🔖 세트만 남기기</button>
+    </div>
+  </section>
+
+  <section class="controls-grid">
+    <button class="ctrl-btn" id="btnBright">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path class="line" d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      <span id="btnBrightLabel">화면 OFF</span>
+    </button>
+    <button class="ctrl-btn" id="btnMark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+      <span>책갈피</span>
+      <span class="sub" id="markSub">현재 영상 표시</span>
+    </button>
+    <button class="ctrl-btn" id="btnStart">
+      <span class="ico-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span class="ico-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></span>
+      <span id="btnStartLabel">감시 시작</span>
+      <span class="sub" id="btnStartSub">99% 자동 저장</span>
+    </button>
+    <button class="ctrl-btn" id="btnExit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg>
+      <span>종료 (1초)</span>
+    </button>
+  </section>
+
+  <!-- 저장된 영상 모달 -->
+  <div id="fileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>저장된 블랙박스 영상 목록</h2>
+        <button class="btn-mini" id="btnCloseFiles">닫기 ✕</button>
+      </div>
+      <div style="padding:8px 14px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:#e2e8f0;">
+          <span>저장 용량</span><span class="usage-text">-</span>
+        </div>
+        <div style="height:8px; margin-top:4px; background:#334155; border-radius:4px; overflow:hidden;">
+          <div class="usage-fill" style="height:100%; width:0; background:#10b981;"></div>
+        </div>
+      </div>
+      <div class="modal-tools">
+        <label><input type="checkbox" id="chkSelectAll" /> 전체 선택</label>
+        <div style="flex:1;"></div>
+        <button class="btn-mini" style="background:#2563eb;" id="btnDownloadSelected">선택 다운로드</button>
+        <button class="btn-mini btn-keep-marked" style="background:#b45309;">🔖 세트만 남기기</button>
+        <button class="btn-mini" style="background:#dc2626;" id="btnDeleteSelected">선택 삭제</button>
+      </div>
+      <div class="file-list" id="fileListContainer">
+        <div style="text-align:center; color:#64748b; padding:30px 0;">저장된 영상이 없습니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // === 상태 변수 ===
+      let stream = null;
+      let canvasStream = null;
+      let videoDevices = [];
+      let currentDeviceIdx = 0;
+      let isBuffering = false;
+      let mediaRecorder = null;
+      let selectedMime = '';
+      
+      // 녹화 구간: 99%가 차면 저장하고 새 구간 시작
+      let segment = null;           // { chunks, bytes, marks, startedAt }
+      let lastSave = Promise.resolve();
+
+      let db = null;
+      let renderLoopId = null;
+      let screenOff = false;
+      let screenFadeTimer = null;
+      let wakeLock = null;
+      let activeZoomValue = '0.5x';
+
+      // DOM 요소
+      const rawVideo = document.getElementById('rawVideo');
+      const outCanvas = document.getElementById('outCanvas');
+      const ctx = outCanvas.getContext('2d', { alpha: false });
+      const diagText = document.getElementById('diagText');
+      const cameraInfoText = document.getElementById('cameraInfoText');
+      const outputSpecText = document.getElementById('outputSpecText');
+      const zoomBadgeText = document.getElementById('zoomBadgeText');
+      const statusText = document.getElementById('statusText');
+      const timerText = document.getElementById('timerText');
+      const bufferPctText = document.getElementById('bufferPctText');
+      const bufGaugeFill = document.getElementById('bufGaugeFill');
+      const overlayBufInfo = document.getElementById('overlayBufInfo');
+      const recDot = document.getElementById('recDot');
+      const bufferInfoText = document.getElementById('bufferInfoText');
+      const storageInfoText = document.getElementById('storageInfoText');
+      const fileCountBadge = document.getElementById('fileCountBadge');
+
+      const selRotation = document.getElementById('selRotation');
+      const selAspect = document.getElementById('selAspect');
+      const selInputRes = document.getElementById('selInputRes');
+      const selRes = document.getElementById('selRes');
+
+      // 세로 거치용 카메라 입력 해상도 (전부 세로 3:4, 기본 1080x1440)
+      const INPUT_RESOLUTIONS = ['720x960', '960x1280', '1080x1440', '1200x1600', '1440x1920'];
+      function getInputResolution() {
+        const value = INPUT_RESOLUTIONS.includes(selInputRes.value) ? selInputRes.value : '1080x1440';
+        selInputRes.value = value;
+        const [width, height] = value.split('x').map(Number);
+        return { width, height };
+      }
+      const inpFps = document.getElementById('inpFps');
+      const inpMbps = document.getElementById('inpMbps');
+      const selScreen = document.getElementById('selScreen');
+      const selOrientation = document.getElementById('selOrientation');
+      const selFullscreen = document.getElementById('selFullscreen');
+
+      // 적용 중인 화질 값: 녹화 중에는 파일 하나 안에서 바뀌지 않도록 구간을 새로 시작할 때만 반영
+      const applied = { base: 680, aspect: '4:3', fps: 24, mbps: 0 };
+      function readApplied() {
+        const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+        applied.base = clamp(parseInt(selRes.value, 10), 240, 3840, 680);
+        applied.aspect = selAspect.value;
+        applied.fps = clamp(parseInt(inpFps.value, 10), 5, 60, 24);
+        applied.mbps = clamp(parseFloat(inpMbps.value), 0.3, 40, 0);
+        selRes.value = applied.base;
+        inpFps.value = applied.fps;
+        if (applied.mbps) inpMbps.value = applied.mbps; else inpMbps.value = '';
+      }
+      // === 설정 저장/복원 ===
+      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio'];
+      try {
+        const saved = JSON.parse(localStorage.getItem('settings') || '{}');
+        KEYS.forEach(k => { if (saved[k] !== undefined) document.getElementById(k).value = saved[k]; });
+      } catch (_) {}
+      document.getElementById('settingsPanel').addEventListener('change', () => {
+        try { localStorage.setItem('settings', JSON.stringify(Object.fromEntries(KEYS.map(k => [k, document.getElementById(k).value])))); } catch (_) {}
+      });
+      { const pct = document.getElementById('inpSavePct').value;
+        document.getElementById('bufferInfoText').textContent = `${pct}%에서 자동 저장`; }
+
+      readApplied();
+      const selMaxBuffer = document.getElementById('selMaxBuffer');
+      const selCropMode = document.getElementById('selCropMode');
+
+      function logDiag(msg) {
+        diagText.textContent = msg;
+        console.log('[Dashcam]', msg);
+      }
+
+      // 화면 ON/OFF: OFF면 순수 검은 화면으로 덮고 안내 문구도 3초 뒤 사라진다.
+      // 녹화 중에는 캔버스 그리기를 멈추면 안 되므로(녹화 원본) 그리기는 계속하고,
+      // 대기 중일 때만 미리보기 그리기를 쉬어 전력 소모를 줄인다. 다음 실행 때는 항상 ON으로 시작한다.
+      function setScreenMode(off) {
+        screenOff = off;
+        selScreen.value = off ? 'off' : 'on';
+        const overlay = document.getElementById('powerSaveOverlay');
+        overlay.classList.toggle('active', off);
+        overlay.classList.remove('faded');
+        document.getElementById('btnBrightLabel').textContent = off ? '화면 ON' : '화면 OFF';
+        clearTimeout(screenFadeTimer);
+        if (off) {
+          updateBufferHUD();
+          screenFadeTimer = setTimeout(() => overlay.classList.add('faded'), 3000);
+        } else {
+          refreshCameraFeed();
+          logDiag('화면 ON: 영상 표시');
+        }
+      }
+
+      // 감시 중 폰이 자동으로 잠들어 녹화가 끊기지 않게 화면 유지 요청 (지원 기기만)
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || wakeLock) return;
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } catch (_) {}
+      }
+      async function releaseWakeLock() {
+        try { if (wakeLock) await wakeLock.release(); } catch (_) {}
+        wakeLock = null;
+      }
+
+      // 전체화면 ON/OFF (브라우저 주소창·상태바 숨김). 사용자 조작으로만 켤 수 있어 재실행 시 OFF로 시작한다.
+      async function setFullscreen(on) {
+        try {
+          if (on && !document.fullscreenElement) {
+            try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); }
+            catch (_) { await document.documentElement.requestFullscreen(); }
+          } else if (!on && document.fullscreenElement) {
+            await document.exitFullscreen();
+          }
+        } catch (e) {
+          logDiag('전체화면 실패: ' + e.message);
+        }
+        selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
+        return !!document.fullscreenElement;
+      }
+
+      // 화면 방향: 자동 회전 / 세로 고정 / 가로 고정.
+      // 방향 고정은 전체화면 또는 설치된 앱에서만 허용되는 경우가 많아, 실패하면 전체화면을 먼저 켜고 다시 시도한다.
+      async function setOrientationMode(mode) {
+        if (mode === 'any') {
+          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+          logDiag('화면 방향: 자동 회전');
+          return;
+        }
+        try {
+          await screen.orientation.lock(mode);
+        } catch (_) {
+          try {
+            await setFullscreen(true);
+            await screen.orientation.lock(mode);
+          } catch (e) {
+            selOrientation.value = 'any';
+            logDiag('화면 방향 고정 실패: ' + e.message);
+            return;
+          }
+        }
+        logDiag('화면 방향: ' + (mode === 'landscape' ? '가로 고정' : '세로 고정'));
+      }
+
+      function getSavePct() {
+        const v = parseInt(document.getElementById('inpSavePct').value, 10);
+        return v >= 1 ? Math.min(v, 99) : 99;
+      }
+
+      function getMaxBufferMB() {
+        return parseInt(selMaxBuffer.value, 10);
+      }
+
+      function getMaxBufferBytes() {
+        return getMaxBufferMB() * 1024 * 1024;
+      }
+
+      function updateBufferHUD() {
+        const maxMB = getMaxBufferMB().toFixed(1);
+        const bytes = isBuffering && segment ? segment.bytes : 0;
+        const sec = isBuffering && segment ? Math.round((Date.now() - segment.startedAt) / 1000) : 0;
+        const pct = Math.min(100, Math.floor(bytes / getMaxBufferBytes() * 100));
+        const text = `${(bytes / 1048576).toFixed(1)} / ${maxMB} MB (${pct}%)`;
+        timerText.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        bufferPctText.textContent = `버퍼: ${text}`;
+        bufferPctText.style.color = !isBuffering ? '#94a3b8' : pct >= 90 ? '#fbbf24' : '#34d399';
+        bufGaugeFill.style.width = `${pct}%`;
+        bufGaugeFill.style.backgroundColor = pct >= 90 ? '#f59e0b' : '#10b981';
+        overlayBufInfo.textContent = isBuffering ? `감시 중 · 버퍼 ${text}` : '버퍼 상태: 대기 중';
+        const n = segment ? segment.marks.length : 0;
+        document.getElementById('markSub').textContent = n ? `${n}개 표시됨` : '현재 영상 표시';
+      }
+
+      document.getElementById('inpSavePct').addEventListener('change', (e) => {
+        const pct = getSavePct();
+        e.target.value = pct;
+        bufferInfoText.textContent = `${pct}%에서 자동 저장`;
+        document.getElementById('btnStartSub').textContent = isBuffering ? '길게 눌러 저장 후 정지' : `${pct}% 자동 저장`;
+        logDiag(`버퍼가 ${pct}% 차면 자동 저장합니다.`);
+      });
+
+// 화질 설정 변경: 감시 중이면 지금까지 저장하고 새 설정으로 이어서 녹화
+      [selRes, selAspect, inpFps, inpMbps, document.getElementById('selAudio')].forEach(el => el.addEventListener('change', async () => {
+        const wasOn = isBuffering;
+        if (wasOn) await stopRingBuffering();
+        readApplied();
+        updateCanvasResolution();
+        logDiag(`화질 설정: ${outputSpecText.textContent}${applied.mbps ? ', ' + applied.mbps + 'Mbps' : ', 비트레이트 자동'}`);
+        if (wasOn) startRingBuffering();
+      }));
+
+      // 입력 해상도 변경: 감시 중이면 지금까지 저장하고 카메라를 다시 열어 이어서 녹화
+      selInputRes.addEventListener('change', async () => {
+        const wasOn = isBuffering;
+        selInputRes.disabled = true;
+        try {
+          if (wasOn) await stopRingBuffering();
+          await startCamera(true);
+          if (wasOn && stream) startRingBuffering();
+        } finally {
+          selInputRes.disabled = false;
+        }
+      });
+
+      selScreen.addEventListener('change', () => setScreenMode(selScreen.value === 'off'));
+      selOrientation.addEventListener('change', () => setOrientationMode(selOrientation.value));
+      selFullscreen.addEventListener('change', () => setFullscreen(selFullscreen.value === 'on'));
+      document.addEventListener('fullscreenchange', () => {
+        selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
+      });
+
+      selMaxBuffer.addEventListener('change', () => {
+        updateBufferHUD();
+        logDiag(`버퍼 용량이 ${getMaxBufferMB()}MB로 변경되었습니다.`);
+      });
+
+      // === IndexedDB 초기화 ===
+      function initDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('WideDashcamDB_v34', 1);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains('videos')) {
+              database.createObjectStore('videos', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            storageInfoText.textContent = '저장소: 내부DB 준비됨';
+            updateFileBadge();
+            resolve(db);
+          };
+          req.onerror = (e) => {
+            storageInfoText.textContent = '저장소: 오류';
+            reject(e);
+          };
+        });
+      }
+
+      async function saveVideoToDB(record) {
+        if (!db) return;
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('videos', 'readwrite');
+          tx.objectStore('videos').put(record);
+          tx.oncomplete = () => {
+            updateFileBadge();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getAllVideosFromDB() {
+        if (!db) return [];
+        return new Promise((resolve) => {
+          const tx = db.transaction('videos', 'readonly');
+          const req = tx.objectStore('videos').getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => b.timestamp - a.timestamp);
+            resolve(list);
+          };
+        });
+      }
+
+      async function deleteVideosFromDB(ids) {
+        if (!db || !ids.length) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction('videos', 'readwrite');
+          const store = tx.objectStore('videos');
+          ids.forEach(id => store.delete(id));
+          tx.oncomplete = () => {
+            updateFileBadge();
+            resolve();
+          };
+        });
+      }
+
+      // === 저장 용량 상한: 넘으면 책갈피 없는 오래된 영상부터 삭제 ===
+      const inpCapGB = document.getElementById('inpCapGB');
+      try { const v = localStorage.getItem('capGB'); if (v !== null) inpCapGB.value = v; } catch (_) {}
+      inpCapGB.addEventListener('change', async () => {
+        try { localStorage.setItem('capGB', inpCapGB.value); } catch (_) {}
+        await pruneStorage();
+        await updateFileBadge();
+      });
+
+      // 세트 = 책갈피 영상 + 바로 앞(이전) 영상. 세트에 속한 영상의 id 집합과 앞 영상 id 집합을 반환
+      function computeSets(list) {
+        const asc = [...list].sort((a, b) => a.timestamp - b.timestamp);
+        const keep = new Set(), prevOnly = new Set();
+        asc.forEach((v, i) => {
+          if (!(v.marks && v.marks.length)) return;
+          keep.add(v.id);
+          if (i > 0) {
+            keep.add(asc[i - 1].id);
+            if (!(asc[i - 1].marks && asc[i - 1].marks.length)) prevOnly.add(asc[i - 1].id);
+          }
+        });
+        return { keep, prevOnly };
+      }
+
+      async function pruneStorage(keepId) {
+        const capBytes = (parseFloat(inpCapGB.value) || 0) * 1024 ** 3;
+        if (capBytes <= 0) return;
+        const list = await getAllVideosFromDB();
+        let total = list.reduce((a, v) => a + (v.size || 0), 0);
+        if (total <= capBytes) return;
+        const sets = computeSets(list);
+        const victims = list
+          .filter(v => v.id !== keepId && !sets.keep.has(v.id))
+          .sort((a, b) => a.timestamp - b.timestamp);
+        const ids = [];
+        for (const v of victims) {
+          if (total <= capBytes) break;
+          ids.push(v.id);
+          total -= v.size || 0;
+        }
+        if (ids.length) {
+          await deleteVideosFromDB(ids);
+          logDiag(`저장 상한 ${inpCapGB.value}GB 초과: 오래된 영상 ${ids.length}개 삭제`);
+        }
+        if (total > capBytes) logDiag('책갈피 세트만 남아 상한을 넘었습니다. 직접 정리해 주세요.');
+        await updateFileBadge();
+      }
+
+      async function updateFileBadge() {
+        const list = await getAllVideosFromDB();
+        const total = list.reduce((a, v) => a + (v.size || 0), 0);
+        const capGB = parseFloat(inpCapGB.value) || 0;
+        const pct = capGB > 0 ? Math.min(100, Math.round(total / (capGB * 1024 ** 3) * 100)) : null;
+        const usedGB = total / 1024 ** 3;
+        fileCountBadge.textContent = pct === null ? list.length : `${list.length} · ${pct}%`;
+const usageStr = pct === null
+          ? `${usedGB.toFixed(2)}GB 사용 (제한 없음)`
+          : `${usedGB.toFixed(2)} / ${capGB}GB (${pct}%)`;
+        document.querySelectorAll('.usage-text').forEach(el => { el.textContent = `${list.length}개 · ${usageStr}`; });
+        document.querySelectorAll('.usage-fill').forEach(fill => {
+          fill.style.width = `${pct ?? 0}%`;
+          fill.style.background = pct >= 90 ? '#ef4444' : pct >= 70 ? '#f59e0b' : '#10b981';
+        });
+      }
+
+      // === 0.5x 초광각 렌즈 점수 계산 및 강제 탐색 ===
+      function getUltraWideScore(label) {
+        const l = (label || '').toLowerCase();
+        let score = 0;
+        if (/0\.5|0\.6|ultra|wide|광각/i.test(l)) score += 100;
+        if (/camera2\s*2|camera\s*2\b|\bid\s*2\b/i.test(l)) score += 60;
+        if (/camera2\s*3|camera\s*3\b/i.test(l)) score += 30;
+        if (/tele|zoom|망원|3x|5x|10x/i.test(l)) score -= 80;
+        if (/camera2\s*0\b/i.test(l)) score -= 20;
+        return score;
+      }
+
+      async function enumerateRearCameras() {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videos = devices.filter(d => d.kind === 'videoinput');
+          const rears = videos.filter(d => !/front|user|전면/i.test(d.label));
+          const pool = rears.length > 0 ? rears : videos;
+          pool.sort((a, b) => getUltraWideScore(b.label) - getUltraWideScore(a.label));
+          videoDevices = pool;
+        } catch (e) {
+          logDiag('카메라 목록 조회 실패: ' + e.message);
+        }
+      }
+
+      async function enforceMinZoom(track) {
+        if (!track) return false;
+        let applied = false;
+        try {
+          if (track.getCapabilities) {
+            const caps = track.getCapabilities();
+            if (caps.zoom && typeof caps.zoom.min === 'number') {
+              const finalZoom = (0.5 >= caps.zoom.min && 0.5 <= caps.zoom.max) ? 0.5 : caps.zoom.min;
+              await track.applyConstraints({ advanced: [{ zoom: finalZoom }] });
+              const settings = track.getSettings ? track.getSettings() : {};
+              const actual = settings.zoom || finalZoom;
+              activeZoomValue = `${Number(actual).toFixed(1)}x (최소 ${Number(caps.zoom.min).toFixed(1)}x)`;
+              zoomBadgeText.textContent = `배율: ${activeZoomValue}`;
+              applied = true;
+            }
+          }
+        } catch (e) {
+          console.warn('Zoom constraint fallback:', e);
+        }
+
+        if (!applied) {
+          const label = track.label || '';
+          const isPhysicalUltraWide = getUltraWideScore(label) > 0 || videoDevices.length > 1;
+          activeZoomValue = isPhysicalUltraWide ? '0.5x 물리렌즈' : '0.5x(광각모드)';
+          zoomBadgeText.textContent = `배율: ${activeZoomValue}`;
+        }
+        return applied;
+      }
+
+      let lensRestored = false;
+      async function startCamera(forceRefresh = false) {
+        try {
+          if (forceRefresh) {
+            logDiag('0.5x 초광각 카메라 재연결 중...');
+          }
+          if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+          }
+
+          if (videoDevices.length === 0) {
+            await enumerateRearCameras();
+            if (videoDevices.length > 0 && !videoDevices[0].label) {
+              try {
+                const tempStream = await navigator.mediaDevices.getUserMedia({
+                  audio: false,
+                  video: { facingMode: { ideal: 'environment' } }
+                });
+                tempStream.getTracks().forEach(t => t.stop());
+                await enumerateRearCameras();
+              } catch (_) {}
+            }
+          }
+
+          try {
+            const i = videoDevices.findIndex(d => d.deviceId === localStorage.getItem('lensId'));
+            if (i >= 0 && !lensRestored) currentDeviceIdx = i;
+          } catch (_) {}
+          lensRestored = true;
+          const selectedDev = videoDevices[currentDeviceIdx];
+          const inputRes = getInputResolution();
+          const constraints = {
+            audio: false,
+            video: selectedDev && selectedDev.deviceId
+              ? {
+                  deviceId: { exact: selectedDev.deviceId },
+                  width: { ideal: inputRes.width },
+                  height: { ideal: inputRes.height },
+                  aspectRatio: { ideal: inputRes.width / inputRes.height },
+                  zoom: { ideal: 0.5 }
+                }
+              : {
+                  facingMode: { ideal: 'environment' },
+                  width: { ideal: inputRes.width },
+                  height: { ideal: inputRes.height },
+                  aspectRatio: { ideal: inputRes.width / inputRes.height },
+                  zoom: { ideal: 0.5 }
+                }
+          };
+
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          rawVideo.srcObject = stream;
+
+          const track = stream.getVideoTracks()[0];
+          await enforceMinZoom(track);
+
+          await rawVideo.play();
+          try { if (selectedDev) localStorage.setItem('lensId', selectedDev.deviceId); } catch (_) {}
+          const label = track ? (track.label || '후면 초광각') : '카메라';
+          cameraInfoText.textContent = `${label} [${currentDeviceIdx + 1}/${Math.max(1, videoDevices.length)}]`;
+          logDiag(`0.5x 초광각 준비 완료 (${activeZoomValue}, 입력 요청 ${inputRes.width}x${inputRes.height}, 실제 ${rawVideo.videoWidth}x${rawVideo.videoHeight})`);
+
+          if (!renderLoopId) {
+            startRenderLoop();
+          }
+        } catch (err) {
+          cameraInfoText.textContent = '카메라 오류';
+          logDiag('카메라 시작 실패: ' + err.message);
+        }
+      }
+
+      async function refreshCameraFeed() {
+        if (!stream) {
+          await startCamera(true);
+          return;
+        }
+        const track = stream.getVideoTracks()[0];
+        if (!track || track.readyState !== 'live' || rawVideo.paused || rawVideo.ended) {
+          await startCamera(true);
+        } else {
+          try {
+            rawVideo.srcObject = null;
+            rawVideo.srcObject = stream;
+            await enforceMinZoom(track);
+            await rawVideo.play();
+            logDiag(`화상 복구 및 ${activeZoomValue} 유지 완료`);
+          } catch (e) {
+            await startCamera(true);
+          }
+        }
+      }
+
+      // === 캔버스 렌더링 & 비율/해상도 계산 ===
+      function updateCanvasResolution() {
+        const base = applied.base;
+        const [aw, ah] = applied.aspect.split(':').map(Number);
+        let w, h;
+        if (aw >= ah) {
+          w = base;
+          h = Math.round((base * ah) / aw);
+        } else {
+          h = base;
+          w = Math.round((base * aw) / ah);
+        }
+        w = w % 2 === 0 ? w : w + 1;
+        h = h % 2 === 0 ? h : h + 1;
+
+        if (outCanvas.width !== w || outCanvas.height !== h) {
+          outCanvas.width = w;
+          outCanvas.height = h;
+        }
+        outputSpecText.textContent = `출력: ${w}x${h} (${applied.aspect}, ${applied.fps}fps)`;
+      }
+
+      function startRenderLoop() {
+        let nextDraw = 0;
+        function draw(now) {
+          // 화면 OFF + 대기 중: 미리보기를 그리지 않아 전력 절약 (녹화 중에는 계속 그림)
+          if (screenOff && !isBuffering) { renderLoopId = requestAnimationFrame(draw); return; }
+          if (now < nextDraw - 4) { renderLoopId = requestAnimationFrame(draw); return; }
+          nextDraw = Math.max(nextDraw + 1000 / applied.fps, now);
+          updateCanvasResolution();
+          const cw = outCanvas.width;
+          const ch = outCanvas.height;
+
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, cw, ch);
+
+          if (rawVideo.readyState >= 2 && !rawVideo.paused) {
+            const vw = rawVideo.videoWidth;
+            const vh = rawVideo.videoHeight;
+            const rot = parseInt(selRotation.value, 10);
+            const isRotated = rot === 90 || rot === 270;
+            const srcW = isRotated ? vh : vw;
+            const srcH = isRotated ? vw : vh;
+
+            const scaleCover = Math.max(cw / srcW, ch / srcH);
+            const scaleContain = Math.min(cw / srcW, ch / srcH);
+            const scale = selCropMode.value === 'cover' ? scaleCover : scaleContain;
+
+            ctx.save();
+            ctx.translate(cw / 2, ch / 2);
+            ctx.rotate((rot * Math.PI) / 180);
+            ctx.drawImage(
+              rawVideo,
+              (-vw * scale) / 2,
+              (-vh * scale) / 2,
+              vw * scale,
+              vh * scale
+            );
+            ctx.restore();
+
+            const nowStr = new Date().toLocaleString('ko-KR', { hour12: false });
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillRect(8, ch - 26, 175, 20);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '12px monospace';
+            ctx.fillText(nowStr, 14, ch - 12);
+          }
+          renderLoopId = requestAnimationFrame(draw);
+        }
+        renderLoopId = requestAnimationFrame(draw);
+      }
+
+      // === 파일명: 년_월일_시분.확장자 (예: 26_1221_2052.mp4) ===
+      function generateFileName(ext, d) {
+        const p = n => String(n).padStart(2, '0');
+        return `${p(d.getFullYear() % 100)}_${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+      }
+
+      // 같은 분에 저장된 파일은 _2, _3 을 붙여 구분
+      const usedNames = new Set();
+      async function uniqueName(name) {
+        (await getAllVideosFromDB()).forEach(v => usedNames.add(v.name));
+        let result = name;
+        for (let n = 2; usedNames.has(result); n++) result = name.replace('.', `_${n}.`);
+        usedNames.add(result);
+        return result;
+      }
+
+      // === 새 녹화 구간 시작 (구간마다 독립된 녹화기와 버퍼) ===
+      function startSegment() {
+        if (!canvasStream) canvasStream = outCanvas.captureStream(applied.fps);
+
+        if (micStream && !canvasStream.getAudioTracks().length) {
+          micStream.getAudioTracks().forEach(t => canvasStream.addTrack(t.clone()));
+        }
+
+        const mimeCandidates = [
+          ...(canvasStream.getAudioTracks().length
+            ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : []),
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm'
+        ];
+        selectedMime = '';
+        for (const m of mimeCandidates) {
+          if (MediaRecorder.isTypeSupported(m)) {
+            selectedMime = m;
+            break;
+          }
+        }
+
+        const targetBitrate = applied.mbps ? Math.round(applied.mbps * 1e6) : (applied.base <= 740 ? 1800000 : 3000000);
+
+        mediaRecorder = selectedMime
+          ? new MediaRecorder(canvasStream, { mimeType: selectedMime, videoBitsPerSecond: targetBitrate })
+          : new MediaRecorder(canvasStream);
+
+        const seg = { chunks: [], bytes: 0, marks: [], startedAt: Date.now() };
+        const rec = mediaRecorder;
+
+        rec.ondataavailable = (e) => {
+          if (!e.data || e.data.size === 0) return;
+          seg.chunks.push(e.data);
+          seg.bytes += e.data.size;
+          if (rec !== mediaRecorder || !isBuffering) return;
+          updateBufferHUD();
+          if (seg.bytes >= getMaxBufferBytes() * getSavePct() / 100) rotateSegment(`버퍼 ${getSavePct()}% 도달`);
+        };
+        rec.onstop = () => { lastSave = saveSegment(seg, rec.mimeType || selectedMime); };
+        rec.onerror = () => {
+          logDiag('녹화 오류 감지 -> 지금까지 저장 후 재시작');
+          rotateSegment('레코더 오류 복구');
+        };
+
+        rec.start(1000);
+        segment = seg;
+      }
+
+      // 새 구간을 먼저 시작한 뒤 이전 구간을 종료(저장)
+      function rotateSegment(reason) {
+        if (!isBuffering) return;
+        const old = mediaRecorder;
+        try {
+          startSegment();
+          logDiag(`${reason}: 저장 후 새로 녹화`);
+        } catch (e) {
+          logDiag('녹화 재시작 오류: ' + e.message);
+        }
+        if (old && old.state !== 'inactive') old.stop();
+        updateBufferHUD();
+      }
+
+      async function saveSegment(seg, mime) {
+        if (!seg.chunks.length) return;
+        const type = mime || 'video/webm';
+        const blob = new Blob(seg.chunks, { type });
+        seg.chunks = [];
+        const now = Date.now();
+        const name = await uniqueName(generateFileName(type.includes('mp4') ? 'mp4' : 'webm', new Date(seg.startedAt)));
+        const record = {
+          id: `${now}_${name}`, name, timestamp: now, size: blob.size, blob,
+          durationSec: Math.round((now - seg.startedAt) / 1000),
+          marks: seg.marks
+        };
+        try {
+          if (!db) throw new Error('저장소 없음');
+          await saveVideoToDB(record);
+          await pruneStorage(record.id);
+          logDiag(`자동 저장 완료: ${name}${seg.marks.length ? ' (🔖 책갈피)' : ''}`);
+        } catch (e) {
+          logDiag(`저장 실패(저장 공간 확인), 다운로드로 백업: ${name}`);
+          triggerDownloadWithCamRefresh(record);
+        }
+      }
+
+      function addBookmark() {
+        if (!isBuffering || !segment) {
+          logDiag('감시 중에만 책갈피를 남길 수 있습니다.');
+          return;
+        }
+        const sec = Math.round((Date.now() - segment.startedAt) / 1000);
+        segment.marks.push(sec);
+        updateBufferHUD();
+        logDiag(`🔖 책갈피: 현재 영상 ${Math.floor(sec / 60)}분 ${sec % 60}초 지점`);
+      }
+
+      function manualResetBuffer(reason) {
+        rotateSegment(reason);
+      }
+
+      function setStartButton(on) {
+        document.getElementById('btnStart').classList.toggle('event-mode', on);
+        document.getElementById('btnStartLabel').textContent = on ? '정지 (1초)' : '감시 시작';
+        document.getElementById('btnStartSub').textContent = on ? '길게 눌러 저장 후 정지' : `${getSavePct()}% 자동 저장`;
+      }
+
+      let micStream = null, starting = false;
+      function releaseMic() {
+        if (micStream) micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+
+      async function startRingBuffering() {
+        if (isBuffering || starting) return;
+        starting = true;
+        let micFailed = false;
+        if (document.getElementById('selAudio').value === 'on') {
+          try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+          catch (_) { micFailed = true; }
+        }
+        starting = false;
+        try {
+          startSegment();
+        } catch (e) {
+          logDiag('녹화 시작 오류: ' + e.message);
+          releaseMic();
+          return;
+        }
+        isBuffering = true;
+        requestWakeLock();
+        recDot.classList.add('recording');
+        statusText.textContent = '감시 중';
+        setStartButton(true);
+        updateBufferHUD();
+        logDiag(`감시 시작: 버퍼 ${getMaxBufferMB()}MB의 ${getSavePct()}%마다 자동 저장 · ${micStream ? '소리 녹음 중' : '소리 없음'}`);
+        if (micFailed) alert('마이크를 사용할 수 없어 영상만 녹화합니다. 크롬의 마이크 권한을 확인해 주세요.');
+      }
+
+      // 정지할 때 남은 버퍼도 저장
+      async function stopRingBuffering() {
+        if (!isBuffering) return;
+        isBuffering = false;
+        const rec = mediaRecorder;
+        if (rec && rec.state !== 'inactive') {
+          await new Promise(done => {
+            rec.addEventListener('stop', done, { once: true });
+            rec.stop();
+          });
+        }
+        if (canvasStream) {
+          canvasStream.getTracks().forEach(t => t.stop());
+          canvasStream = null;
+        }
+        releaseMic();
+        segment = null;
+        recDot.classList.remove('recording');
+        statusText.textContent = '일시 정지';
+        setStartButton(false);
+        updateBufferHUD();
+        await lastSave;
+        await releaseWakeLock();
+      }
+
+      // === 파일 목록 모달 및 다운로드 ===
+      async function renderFileList() {
+        const container = document.getElementById('fileListContainer');
+        const list = await getAllVideosFromDB();
+        updateFileBadge();
+
+        if (list.length === 0) {
+          container.innerHTML = '<div style="text-align:center; color:#64748b; padding:30px 0;">저장된 영상이 없습니다.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        const sets = computeSets(list);
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'file-item';
+          const sizeMB = (item.size / 1024 / 1024).toFixed(2);
+          const durText = item.durationSec ? ` · ${item.durationSec}초 분량` : '';
+
+          div.innerHTML = `
+            <input type="checkbox" class="file-chk" data-id="${item.id}" />
+            <div class="file-info">
+              <div class="file-name">${item.name} ${item.marks?.length ? '<span class="bm-tag" style="background:#b45309;">🔖 책갈피</span>' : sets.prevOnly.has(item.id) ? '<span class="bm-tag" style="background:#92400e;">🔖 세트(앞)</span>' : ''}</div>
+              <div class="file-meta">${sizeMB} MB${durText}${item.marks?.length ? ' · 🔖 ' + item.marks.map(t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`).join(', ') : ''} · ${new Date(item.timestamp).toLocaleString('ko-KR')}</div>
+            </div>
+            <button class="btn-mini" style="background:#2563eb;" data-dl="${item.id}">다운로드</button>
+          `;
+          container.appendChild(div);
+        });
+
+        container.querySelectorAll('button[data-dl]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-dl');
+            const all = await getAllVideosFromDB();
+            const target = all.find(v => v.id === id);
+            if (target) {
+              await triggerDownloadWithCamRefresh(target);
+            }
+          });
+        });
+      }
+
+      function markStep(text) {
+        try { localStorage.setItem('dlStep', text); } catch (_) {}
+      }
+
+      // 다운로드: 한 번에 하나씩, 파일을 먼저 끝까지 읽어 본 뒤 전달
+      let downloading = false;
+      async function triggerDownloadWithCamRefresh(videoRecord) {
+        if (downloading) { logDiag('이전 다운로드 처리 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
+        downloading = true;
+        try {
+          logDiag(`다운로드 준비 중: ${videoRecord.name}`);
+          const src = videoRecord.blob, parts = [], step = 1048576;
+          const info = `${videoRecord.name} (${(src.size / step).toFixed(1)}MB)`;
+          for (let p = 0; p < src.size; p += step) {
+            markStep(`${info} 읽기 ${Math.floor(p / src.size * 100)}% 지점`);
+            parts.push(await src.slice(p, p + step).arrayBuffer());
+          }
+          markStep(`${info} 읽기 완료, 폰에 저장 넘기는 중`);
+          const url = URL.createObjectURL(new Blob(parts, { type: src.type }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = videoRecord.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+          logDiag(`다운로드 실행: ${videoRecord.name}`);
+          await new Promise(r => setTimeout(r, 2500));
+          markStep('');
+        } catch (e) {
+          markStep('');
+          logDiag(`다운로드 실패 ${videoRecord.name}: ${e.name}`);
+          alert(`${videoRecord.name}\n파일을 읽지 못했습니다 (${e.name}).`);
+        } finally {
+          downloading = false;
+        }
+      }
+
+      // === 뒤로가기 방지 (화면을 한 번 터치한 뒤부터 적용) ===
+      const guardBack = () => { if (!history.state || !history.state.guard) history.pushState({ guard: true }, ''); };
+      document.addEventListener('click', guardBack, true);
+      window.addEventListener('popstate', () => {
+        history.pushState({ guard: true }, '');
+        const modal = document.getElementById('fileModal');
+        if (modal.classList.contains('open')) document.getElementById('btnCloseFiles').click();
+        else logDiag('뒤로가기를 막았습니다. 끝내려면 종료 버튼을 길게 누르세요.');
+      });
+
+      // === 이벤트 바인딩 ===
+      document.getElementById('btnForceWide').addEventListener('click', async () => {
+        if (videoDevices.length > 1) {
+          currentDeviceIdx = (currentDeviceIdx + 1) % videoDevices.length;
+        }
+        await startCamera(true);
+      });
+
+      document.getElementById('btnRefreshCam').addEventListener('click', async () => {
+        await refreshCameraFeed();
+        if (isBuffering) {
+          await manualResetBuffer('수동 화상/버퍼 복구 실행');
+        }
+      });
+
+      document.getElementById('btnToggleSettings').addEventListener('click', () => {
+        document.getElementById('settingsPanel').classList.toggle('collapsed');
+      });
+
+      document.getElementById('btnSwitchLens').addEventListener('click', async () => {
+        if (videoDevices.length > 1) {
+          currentDeviceIdx = (currentDeviceIdx + 1) % videoDevices.length;
+        }
+        await startCamera(true);
+      });
+
+      const btnStartEl = document.getElementById('btnStart');
+      let startLongPressTimer = null;
+      let startLongPressed = false;
+
+      btnStartEl.addEventListener('pointerdown', () => {
+        startLongPressed = false;
+        if (isBuffering) {
+          startLongPressTimer = setTimeout(() => {
+            startLongPressed = true;
+            stopRingBuffering();
+          }, 1000);
+        }
+      });
+
+      const clearStartPress = () => clearTimeout(startLongPressTimer);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btnStartEl.addEventListener(t, clearStartPress));
+      btnStartEl.addEventListener('contextmenu', e => e.preventDefault());
+
+      btnStartEl.addEventListener('click', () => {
+        if (startLongPressed) {
+          startLongPressed = false;
+          return;
+        }
+        if (!isBuffering) {
+          startRingBuffering();
+        }
+      });
+
+      function bindLongPress(el, callback, duration = 1000) {
+        let pressTimer = null;
+        const start = (e) => {
+          e.preventDefault();
+          pressTimer = setTimeout(() => {
+            callback();
+          }, duration);
+        };
+        const cancel = () => clearTimeout(pressTimer);
+        el.addEventListener('touchstart', start, { passive: false });
+        el.addEventListener('mousedown', start);
+        el.addEventListener('touchend', cancel);
+        el.addEventListener('touchcancel', cancel);
+        el.addEventListener('mouseup', cancel);
+        el.addEventListener('mouseleave', cancel);
+      }
+
+      document.getElementById('btnMark').addEventListener('click', addBookmark);
+
+      bindLongPress(document.getElementById('btnExit'), async () => {
+        await stopRingBuffering();
+        if (stream) {
+          stream.getTracks().forEach(t => t.stop());
+        }
+        document.getElementById('exitScreen').classList.add('active');
+        try { window.close(); } catch (_) {}
+      }, 1000);
+
+      document.getElementById('btnBright').addEventListener('click', () => setScreenMode(true));
+      // 검은 화면 아무 곳이나 누르면 화면 ON (안내 문구가 사라진 뒤에도 동일)
+      document.getElementById('powerSaveOverlay').addEventListener('click', () => setScreenMode(false));
+
+      document.getElementById('btnOpenFiles').addEventListener('click', async () => {
+        await renderFileList();
+        document.getElementById('fileModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseFiles').addEventListener('click', () => {
+        document.getElementById('fileModal').classList.remove('open');
+        refreshCameraFeed();
+      });
+
+      document.getElementById('chkSelectAll').addEventListener('change', (e) => {
+        document.querySelectorAll('.file-chk').forEach(chk => chk.checked = e.target.checked);
+      });
+
+      document.getElementById('btnDownloadSelected').addEventListener('click', async () => {
+        const checkedIds = Array.from(document.querySelectorAll('.file-chk:checked')).map(c => c.getAttribute('data-id'));
+        if (!checkedIds.length) return;
+        const all = await getAllVideosFromDB();
+        for (const id of checkedIds) {
+          const target = all.find(v => v.id === id);
+          if (target) await triggerDownloadWithCamRefresh(target);
+        }
+      });
+
+document.getElementById('mainUsageOpen').addEventListener('click', () => document.getElementById('btnOpenFiles').click());
+
+      document.querySelectorAll('.btn-keep-marked').forEach(b => b.addEventListener('click', async () => {
+        const list = await getAllVideosFromDB();
+        const { keep } = computeSets(list);
+        const del = list.filter(v => !keep.has(v.id));
+        if (!keep.size) { alert('책갈피 영상이 없어서 지울 수 없습니다.'); return; }
+        if (!del.length) { alert('지울 영상이 없습니다.'); return; }
+        const mb = (del.reduce((a, v) => a + (v.size || 0), 0) / 1048576).toFixed(0);
+        if (!confirm(`책갈피 영상과 그 앞 영상(세트) ${keep.size}개만 남기고\n나머지 ${del.length}개(${mb}MB)를 삭제할까요?`)) return;
+        await deleteVideosFromDB(del.map(v => v.id));
+        logDiag(`세트만 남기기: ${del.length}개 삭제`);
+        await renderFileList();
+      }));
+
+      document.getElementById('btnDeleteSelected').addEventListener('click', async () => {
+        const checkedIds = Array.from(document.querySelectorAll('.file-chk:checked')).map(c => c.getAttribute('data-id'));
+        if (!checkedIds.length) return;
+        await deleteVideosFromDB(checkedIds);
+        await renderFileList();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          refreshCameraFeed();
+          if (isBuffering) requestWakeLock();
+        }
+      });
+
+      // 초기 실행
+      (async () => {
+        await initDB();
+        updateBufferHUD();
+        await startCamera();
+        try {
+          const last = localStorage.getItem('dlStep');
+          if (last) { alert('지난 다운로드가 중단된 단계:\n' + last); markStep(''); }
+        } catch (_) {}
+      })();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
