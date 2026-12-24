@@ -467,7 +467,7 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
   </header>
 
   <!-- 설정 패널 (Default 숨김: collapsed) -->
-  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><label class="f"><span>화면 ON/OFF</span><select id="selScreen"><option value="on" selected>ON (영상 표시)</option><option value="off">OFF (검은 화면)</option></select></label><label class="f"><span>화면 방향</span><select id="selOrientation"><option value="any" selected>자동 회전</option><option value="portrait">세로 고정</option><option value="landscape">가로 고정</option></select></label><label class="f"><span>전체화면</span><select id="selFullscreen"><option value="off" selected>OFF</option><option value="on">ON</option></select></label><label class="f"><span>이동 정지 속도 (km/h)</span><input id="inpSpeedLimit" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="7"></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
+  <section id="settingsPanel" class="collapsed"><label class="f"><span>화면 비율</span><select id="selAspect"><option value="4:3" selected>4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option></select></label><label class="f"><span>입력 해상도 3:4</span><select id="selInputRes"><option value="720x960">720x960</option><option value="960x1280">960x1280</option><option value="1080x1440" selected>1080x1440</option><option value="1200x1600">1200x1600</option><option value="1440x1920">1440x1920</option></select></label><label class="f"><span>회전</span><select id="selRotation"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><label class="f"><span>화각 맞춤</span><select id="selCropMode"><option value="cover" selected>화면 채움</option><option value="contain">전체 보기</option></select></label><label class="f"><span>출력 해상도</span><input id="selRes" type="number" inputmode="decimal" min="240" max="3840" step="2" value="680" list="resList"><datalist id="resList"><option value="680"><option value="1000"><option value="1280"><option value="1920"></datalist></label><label class="f"><span>프레임 (fps)</span><input id="inpFps" type="number" inputmode="decimal" min="5" max="60" value="24"></label><label class="f"><span>비트레이트 (Mbps)</span><input id="inpMbps" type="number" inputmode="decimal" min="0.3" max="40" step="0.1" placeholder="자동"></label><label class="f"><span>버퍼</span><select id="selMaxBuffer"><option value="50" selected>50 MB</option><option value="100">100 MB</option><option value="150">150 MB</option></select></label><label class="f"><span>저장 기준 (%)</span><input id="inpSavePct" type="number" inputmode="decimal" min="1" max="99" value="99"></label><label class="f"><span>저장 상한 (GB)</span><input id="inpCapGB" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label><label class="f"><span>소리 녹음</span><select id="selAudio"><option value="on" selected>켜기</option><option value="off">끄기</option></select></label><label class="f"><span>화면 ON/OFF</span><select id="selScreen"><option value="on" selected>ON (영상 표시)</option><option value="off">OFF (검은 화면)</option></select></label><label class="f"><span>화면 방향</span><select id="selOrientation"><option value="any">자동 회전</option><option value="portrait">세로 고정</option><option value="landscape" selected>가로 고정</option></select></label><label class="f"><span>전체화면</span><select id="selFullscreen"><option value="off" selected>OFF</option><option value="on">ON</option></select></label><label class="f"><span>이동 정지 속도 (km/h)</span><input id="inpSpeedLimit" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="7"></label><button class="setting-chip" id="btnSwitchLens">렌즈 전환</button></section>
 
   <!-- 카메라 프리뷰 캔버스 -->
   <main class="preview-wrap">
@@ -631,7 +631,7 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
         if (applied.mbps) inpMbps.value = applied.mbps; else inpMbps.value = '';
       }
       // === 설정 저장/복원 ===
-      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio','inpSpeedLimit'];
+      const KEYS = ['selRotation','selAspect','selInputRes','selRes','inpFps','inpMbps','inpSavePct','selMaxBuffer','selCropMode','selAudio','inpSpeedLimit','selOrientation'];
       try {
         const saved = JSON.parse(localStorage.getItem('settings') || '{}');
         KEYS.forEach(k => { if (saved[k] !== undefined) document.getElementById(k).value = saved[k]; });
@@ -715,13 +715,29 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
             await setFullscreen(true);
             await screen.orientation.lock(mode);
           } catch (e) {
-            selOrientation.value = 'any';
-            logDiag('화면 방향 고정 실패: ' + e.message);
+            logDiag('화면 방향 고정 실패: ' + e.message + ' (화면을 한 번 누르면 다시 시도합니다)');
             return;
           }
         }
         logDiag('화면 방향: ' + (mode === 'landscape' ? '가로 고정' : '세로 고정'));
       }
+
+      let orientationApplied = false;
+      async function applySavedOrientation(fromTap) {
+        const mode = selOrientation.value;
+        if (mode === 'any' || orientationApplied) { orientationApplied = true; return; }
+        try {
+          await screen.orientation.lock(mode);
+          orientationApplied = true;
+        } catch (_) {
+          if (fromTap) {
+            await setOrientationMode(mode);
+            orientationApplied = true;
+          }
+          // 실행 직후에는 브라우저가 막을 수 있다. 첫 터치 때 다시 적용한다.
+        }
+      }
+      document.addEventListener('pointerdown', () => applySavedOrientation(true));
 
       function getSavePct() {
         const v = parseInt(document.getElementById('inpSavePct').value, 10);
@@ -784,7 +800,7 @@ body.recording .controls-grid #btnMark .sub{color:#fff!important}
       });
 
       selScreen.addEventListener('change', () => setScreenMode(selScreen.value === 'off'));
-      selOrientation.addEventListener('change', () => setOrientationMode(selOrientation.value));
+      selOrientation.addEventListener('change', () => { orientationApplied = true; setOrientationMode(selOrientation.value); });
       selFullscreen.addEventListener('change', () => setFullscreen(selFullscreen.value === 'on'));
       document.addEventListener('fullscreenchange', () => {
         selFullscreen.value = document.fullscreenElement ? 'on' : 'off';
@@ -1740,6 +1756,7 @@ document.getElementById('mainUsageOpen').addEventListener('click', () => documen
         updateBufferHUD();
         await startCamera();
         startGpsWatch();
+        applySavedOrientation(false);
         try {
           const last = localStorage.getItem('dlStep');
           if (last) { alert('지난 다운로드가 중단된 단계:\n' + last); markStep(''); }
