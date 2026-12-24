@@ -1095,7 +1095,27 @@ const usageStr = pct === null
                 }
           };
 
-          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          // v66: 선택 렌즈 연결이 실패하면 후면 카메라 -> 기본 카메라 순으로
+          // 물러나며 다시 시도한다(권한·렌즈 ID 변경에도 영상이 나오게).
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (firstErr) {
+            logDiag('선택 렌즈 연결 실패(' + firstErr.name + '), 후면 카메라로 재시도 중...');
+            try { localStorage.removeItem('lensId'); } catch (_) {}
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                  facingMode: { ideal: 'environment' },
+                  width: { ideal: inputRes.width },
+                  height: { ideal: inputRes.height }
+                }
+              });
+            } catch (secondErr) {
+              logDiag('후면 카메라 연결 실패(' + secondErr.name + '), 기본 카메라로 재시도 중...');
+              stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+            }
+          }
           rawVideo.srcObject = stream;
 
           const track = stream.getVideoTracks()[0];
@@ -1112,7 +1132,7 @@ const usageStr = pct === null
           }
         } catch (err) {
           cameraInfoText.textContent = '카메라 오류';
-          logDiag('카메라 시작 실패: ' + err.message);
+          logDiag('카메라 시작 실패: ' + err.name + ' - ' + err.message + ' (카메라 권한 허용 여부 확인)');
         }
       }
 
