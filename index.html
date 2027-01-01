@@ -45,7 +45,7 @@ svg{flex:none}
 .mbox h2{margin:0 0 8px;font-size:17px}
 .li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E6E8EE;font-size:13px}
 .li span{color:#5B6270;flex:none}.li b{text-align:right;font-weight:500;line-height:19px}
-table{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:11px}
 th{background:#F4F5F7;padding:5px 2px}td{text-align:center;padding:4px 2px;border-bottom:1px solid #EEF0F4}
 .rd{color:#B42318;font-weight:700}
 .acts{display:flex;gap:8px;margin-top:14px}
@@ -77,10 +77,7 @@ th{background:#F4F5F7;padding:5px 2px}td{text-align:center;padding:4px 2px;borde
  <div class="row">
   <button class="act" style="background:#E3F4F0;color:#0F6B5E" onclick="meal()">
    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg>
-   <b>식사 시작</b><small style="color:#0B4F45" id="s-meal">시간 저장</small></button>
-  <button class="act" style="background:#FDF0DC;color:#8A4B08" onclick="carb()">
-   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9C10 8 9 6 9 4c2 1 3 3 3 5zM12 9c2-1 3-3 3-5-2 1-3 3-3 5zM12 15c-2-1-3-3-3-5M12 15c2-1 3-3 3-5M12 21c-2-1-3-3-3-5M12 21c2-1 3-3 3-5"/></svg>
-   <b>탄수화물</b><small style="color:#6B3A06" id="s-carb">30분×4 알림</small></button>
+   <b style="font-size:12px">식사&amp;탄수화물</b><small style="color:#0B4F45" id="s-meal">시간 저장</small></button>
   <button class="act" style="background:#F9E4EC;color:#A3194E" onclick="drink()">
    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 21h7"/></svg>
    <b>음주</b><small style="color:#7A1038" id="s-drink">날짜 표시</small></button>
@@ -97,15 +94,15 @@ th{background:#F4F5F7;padding:5px 2px}td{text-align:center;padding:4px 2px;borde
 <div id="M"></div>
 <div id="toast"></div>
 <script>
-const KEY='healthRecords',AL='healthAlarms',DAYS='일월화수목금토';
-let db={},alarms=[];
-try{db=JSON.parse(localStorage.getItem(KEY)||'{}');alarms=JSON.parse(localStorage.getItem(AL)||'[]')}catch(e){}
+const KEY='healthRecords',DAYS='일월화수목금토';
+let db={};
+try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const tm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
-const rec=k=>db[k]||(db[k]={bp:[],w:[],meal:[],carb:[],ex:[],drink:false});
+const rec=k=>db[k]||(db[k]={bp:[],w:[],meal:[],ex:[],drink:false});
 const last=a=>(a||[]).slice(-1)[0];
 let buf='',vy=new Date().getFullYear(),vm=new Date().getMonth();
 
@@ -137,21 +134,12 @@ function saveW(){
   if(!/^\d{2,3}(\.\d)?$/.test(buf)||x<20||x>300){toast('체중은 72.5 형식으로 입력하세요');return}
   const n=new Date();rec(dk(n)).w.push({v:buf,t:tm(n)});save();toast('체중 '+buf+'kg 저장 ('+tm(n)+')');buf='';show();cal();st()}
 function meal(){
-  const n=new Date(),h=n.getHours(),nm=h<10?'아침':h<15?'점심':'저녁';
-  rec(dk(n)).meal.push({n:nm,t:tm(n)});save();toast(nm+'식사 시작 '+tm(n)+' 저장');cal();st()}
-let ac;
-function carb(){
-  const n=new Date(),at=tm(n);rec(dk(n)).carb.push(at);save();
-  alarms=[1,2,3,4].map(i=>({due:n.getTime()+i*30*60000,at,min:i*30,i}));
-  localStorage.setItem(AL,JSON.stringify(alarms));
-  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
-  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
-  toast('탄수화물 '+at+' 저장 · 30분마다 4번 알림');st()}
-function ring(msg){
-  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
-  try{[0,.4,.8].forEach(t=>{const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)})}catch(e){}
-  if('serviceWorker' in navigator&&window.Notification&&Notification.permission==='granted')
-    navigator.serviceWorker.ready.then(r=>r.showNotification('탄수화물 알림',{body:msg,icon:'icon-192.png'}))}
+  const a=(db[dk(new Date())]||{}).meal||[];
+  popup('<h2>식사&amp;탄수화물 시간</h2>'+['아침','점심','저녁'].map(x=>{const t=a.filter(e=>e.n===x).map(e=>e.t).join(', ');return '<button class="ob" onclick="mealSave(\''+x+'\')">'+x+'식사'+(t?' · '+t:'')+'</button>'}).join(''))}
+function mealSave(x){
+  const n=new Date(),o=rec(dk(n));
+  if((o.meal||[]).some(e=>e.n===x)&&!confirm(x+'식사 시간을 지금 시간으로 바꿀까요?'))return;
+  o.meal=(o.meal||[]).filter(e=>e.n!==x).concat({n:x,t:tm(n)});save();closeM();toast(x+'식사 '+tm(n)+' 저장');cal();st()}
 function drink(){const r=rec(dk(new Date()));r.drink=!r.drink;save();toast(r.drink?'오늘 음주 표시됨':'오늘 음주 표시 해제');cal();st()}
 function exMenu(){
   const ex=(db[dk(new Date())]||{}).ex||[];
@@ -159,11 +147,10 @@ function exMenu(){
 function exSave(x){const n=new Date();rec(dk(n)).ex.push({n:x,t:tm(n)});save();closeM();toast(x+' '+tm(n)+' 저장');st()}
 
 function st(){
-  const r=db[dk(new Date())]||{},m=last(r.meal),c=last(r.carb),e=last(r.ex),b=last(r.bp),w=last(r.w);
+  const r=db[dk(new Date())]||{},m=last(r.meal),e=last(r.ex),b=last(r.bp),w=last(r.w);
   $('s-bp').textContent=b?b.v+(b.p?' ♥'+b.p:'')+' · '+b.t:'측정 후 저장';
   $('s-w').textContent=w?w.v+'kg · '+w.t:'아침 공복 체중';
   $('s-meal').textContent=m?m.n+' '+m.t:'시간 저장';
-  $('s-carb').textContent=c?c+' 저장':'30분×4 알림';
   $('s-drink').textContent=r.drink?'오늘 음주':'날짜 표시';
   $('s-ex').textContent=e?e.t+' 저장':'종류 선택'}
 
@@ -189,7 +176,6 @@ function detail(k){
     +row('혈압/심박',L(r.bp,x=>x.v+(x.p?' · 심박 '+x.p:'')+' · '+x.t+' 입력'))
     +row('체중',L(r.w,x=>x.v+' kg · '+x.t+' 입력'))
     +['아침','점심','저녁'].map(nm=>row(nm+'식사',L((r.meal||[]).filter(x=>x.n===nm),x=>x.t))).join('')
-    +row('탄수화물',L(r.carb,x=>x))
     +row('운동',L(r.ex,x=>x.n+' '+x.t))
     +row('음주',r.drink?'음주':'없음')
     +'<input id="memo" maxlength="10" aria-label="메모" placeholder="메모 (10글자 이내)" value="'+esc(r.memo||'')+'" oninput="memo(\''+k+'\',this.value)">'
@@ -201,16 +187,8 @@ function prt(){
   for(let i=0;i<=30;i++){
     const d=new Date();d.setDate(d.getDate()-i);
     const r=db[dk(d)]||{},b=last(r.bp),w=last(r.w);
-    rows+='<tr><td>'+(d.getMonth()+1)+'/'+d.getDate()+'('+DAYS[d.getDay()]+')</td><td>'+(b?b.v:'')+'</td><td>'+(b&&b.p?b.p:'')+'</td><td>'+(w?w.v:'')+'</td><td>'+(r.ex||[]).map(x=>x.t).join('<br>')+'</td><td class="rd">'+(r.drink?'음주':'')+'</td><td>'+esc(r.memo||'')+'</td></tr>'}
-  popup('<h2>최근 1개월 기록</h2><div class="sc" id="sc"><table><tr><th>날짜</th><th>혈압</th><th>심박</th><th>체중</th><th>운동</th><th>음주</th><th>메모</th></tr>'+rows+'</table></div>');}
-
-function chk(){
-  const n=Date.now(),due=alarms.filter(a=>a.due<=n);
-  if(!due.length||$('memo'))return;
-  alarms=alarms.filter(a=>a.due>n);localStorage.setItem(AL,JSON.stringify(alarms));
-  const a=due[due.length-1];
-  const msg=a.at+' 탄수화물 섭취 후 '+(a.min||25)+'분이 지났습니다.'+(a.i?' ('+a.i+'/4)':'');
-  ring(msg);popup('<h2>탄수화물 알림</h2><p style="margin:8px 0 0;font-size:14px;line-height:1.6">'+msg+'</p>')}
+    rows+='<tr><td>'+(d.getMonth()+1)+'/'+d.getDate()+'('+DAYS[d.getDay()]+')</td><td>'+(b?b.v:'')+'</td><td>'+(b&&b.p?b.p:'')+'</td><td>'+(w?w.v:'')+'</td><td>'+(r.meal||[]).map(x=>x.t).sort().join('<br>')+'</td><td>'+(r.ex||[]).map(x=>x.t).join('<br>')+'</td><td class="rd">'+(r.drink?'음주':'')+'</td><td>'+esc(r.memo||'')+'</td></tr>'}
+  popup('<h2>최근 1개월 기록</h2><div class="sc" id="sc"><table><tr><th>날짜</th><th>혈압</th><th>심박</th><th>체중</th><th>식사</th><th>운동</th><th>음주</th><th>메모</th></tr>'+rows+'</table></div>');}
 
 let ip=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -227,8 +205,8 @@ async function install(){
 
 const nd=new Date();
 $('today').textContent=(nd.getMonth()+1)+'월 '+nd.getDate()+'일 '+DAYS[nd.getDay()]+'요일';
-show();cal();st();chk();setInterval(chk,5000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+show();cal();st();
+try{localStorage.removeItem('healthAlarms')}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
