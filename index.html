@@ -1,67 +1,235 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FF9F43"><title>건강 관리</title><style>
-*{box-sizing:border-box}body{margin:0;background:#F6F2EA;color:#14213D;font-family:'Noto Sans KR',sans-serif}
-main{max-width:430px;margin:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-button{font-family:inherit;cursor:pointer;color:inherit;border:0;border-radius:12px;min-height:44px}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:16px;background:#FF9F43;border-bottom:3px solid #E8821E}
-h1{margin:0;font-size:20px}.row{display:flex;gap:8px}.row>button{flex:1;padding:10px 4px;color:#F6DDA8;font-weight:700}
-small{display:block;font-weight:400;font-size:11px;color:#fff;margin-top:2px}
-#disp,.card{background:#fff;border:1px solid #C9A45C;border-radius:16px}
-#disp{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#val{font-size:26px;font-weight:700}#hint{font-size:12px;color:#5B6270;text-align:right}
-#pad,.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pad button{background:#FFFDF9;border:1px solid #E4D9C3;font-size:20px;height:46px}
-.card{padding:10px 8px}.top{display:flex;align-items:center;gap:4px}.top b{flex:1;text-align:center}.nav{background:none;font-size:22px;width:36px}
-.dark{background:#14213D;color:#F3E3BC;font-weight:700;padding:0 14px}
-.cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.cal button{background:none;padding:2px 0;min-height:58px;font-size:10px;display:block;overflow:hidden;white-space:nowrap}.cal .on{background:#F3EAD6}
-.r{color:#B42318}.b{color:#1D4ED8}
-dialog{border:0;border-radius:18px;width:min(94vw,440px);padding:16px;color:#14213D}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:4px 2px;text-align:center}
-.li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;font-size:14px;min-height:38px}
-input{width:100%;padding:10px;margin:8px 0;font-size:15px}
-@media print{main{display:none}dialog{position:static;width:100%;max-width:100%;max-height:none}dialog .row{display:none}}
-</style></head><body><main>
-<header><h1>건강 관리</h1><span id="today"></span></header>
-<div class="row"><button style="background:#6E1F2B" onclick="saveBP()">혈압·심박 저장<small id="sBP"></small></button><button style="background:#1B3A66" onclick="saveW()">체중 저장<small id="sW"></small></button></div>
-<div id="disp"><span id="val"></span><span id="hint"></span></div>
-<div id="pad"></div>
-<div class="row"><button style="background:#14503F" onclick="meal()">식사&amp;탄수화물<small id="sM"></small></button><button style="background:#6B1D45" onclick="drink(key())">음주<small id="sD"></small></button><button style="background:#3B2D6B" onclick="exercise()">운동<small id="sE"></small></button></div>
-<section class="card"><div class="top"><button class="nav" aria-label="이전 달" onclick="move(-1)">‹</button><b id="month"></b><button class="nav" aria-label="다음 달" onclick="move(1)">›</button><button class="dark" onclick="report()">출력하기</button></div><div class="cal" id="cal"></div></section>
-</main><dialog id="dlg"></dialog>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>건강 관리</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF9F43">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="건강 관리">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;color:#1F2430;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;display:flex;justify-content:center}
+button{font-family:inherit;cursor:pointer}
+#app{width:100%;max-width:420px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:16px;background:#FF9F43;border-bottom:3px solid #E8821E}
+h1{margin:0;font-size:20px}.top span{font-size:12px;color:#1F2430}
+.row{display:flex;gap:10px}
+.big{flex:1;height:60px;border:0;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left}
+.big b,.act b{font-size:15px;display:block}.big small{font-size:11px}
+.act{flex:1;height:68px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+.act b{font-size:14px}.act small{font-size:11px}
+svg{flex:none}
+#disp{height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+#v{font-size:26px;letter-spacing:1px}#v.ph{color:#8A909C}#disp span{font-size:12px;color:#5B6270}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.k{height:44px;border:0;border-radius:10px;background:#fff;font-size:18px;font-weight:500;color:#1F2430;box-shadow:0 1px 0 #D9DCE3}
+.k:active{background:#E6E8EE}
+#cardc{background:#fff;border-radius:16px;padding:10px 8px 8px}
+.ch{display:flex;align-items:center;gap:4px;padding:0 4px;height:38px}
+.ch button{border:0;background:none;font-size:18px;width:28px;height:28px;color:#1F2430}
+.ch b{font-size:15px}.ch .sp{flex:1}.lg{font-size:11px;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.w{font-size:11px;text-align:center;color:#5B6270;line-height:18px}
+.c{height:60px;min-width:0;overflow:hidden;border:0;background:none;border-radius:8px;display:flex;flex-direction:column;align-items:center;padding-top:3px;font-size:10px;line-height:12px;color:#1F2430}
+.c b{font-size:11px;line-height:13px;border:1.5px solid transparent;border-radius:8px;padding:0 4px}
+.c i{font-style:normal;color:#B42318;font-weight:500}.c u{text-decoration:none;color:#1D4ED8;font-weight:500}
+.c.t{background:#EEF0F5}.t b{background:#1F2430;color:#fff}
+.c b.dr{border-color:#C0152B;color:#C0152B}.t b.dr{color:#fff}
+.ch #prt{width:auto;height:36px;padding:0 14px;border:0;border-radius:10px;background:#1F2430;color:#fff;font-size:13px;font-weight:700}
+.mbg{position:fixed;inset:0;background:rgba(20,22,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.mbox{background:#fff;border-radius:20px;padding:18px 16px 16px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
+.mbox h2{margin:0 0 8px;font-size:17px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E6E8EE;font-size:13px}
+.li span{color:#5B6270;flex:none}.li b{text-align:right;font-weight:500;line-height:19px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#F4F5F7;padding:5px 2px}td{text-align:center;padding:4px 2px;border-bottom:1px solid #EEF0F4}
+.rd{color:#B42318;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;height:40px;border-radius:12px;border:1.5px solid #1F2430;background:#fff;color:#1F2430;font-weight:700;font-size:13px}
+.acts .cl{background:#1F2430;color:#fff}
+.ob{width:100%;height:46px;margin-top:8px;border-radius:12px;border:1.5px solid #5B3FB5;background:#fff;color:#43308A;font-size:14px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2430;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:20;white-space:nowrap}
+ .c s{text-decoration:none;font-size:9px;color:#6B3A06;background:#FDF0DC;border-radius:3px;max-width:100%;overflow:hidden;white-space:nowrap}
+#memo{width:100%;height:42px;margin-top:6px;border:1.5px solid #C9CDD6;border-radius:10px;padding:0 10px;font:16px inherit}
+.chips{display:flex;gap:6px;margin-top:6px}.chips button{flex:1;height:32px;border:0;border-radius:10px;background:#FDF0DC;color:#6B3A06}
+.sc{max-height:min(364px,60vh);overflow:auto;overscroll-behavior:contain}
+.sc th{position:sticky;top:0}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="top"><h1>건강 관리</h1><span id="today"></span></div>
+ <button id="ins" onclick="install()" style="height:46px;flex:none;border:0;border-radius:14px;background:#5B3FB5;color:#fff;font-size:15px;font-weight:700">앱 설치하기</button>
+ <div class="row">
+  <button class="big" style="background:#FDECEA;color:#B42318" onclick="saveBP()">
+   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-2.9 5 5 0 0 0-8.8 2.9c0 5.2 8.8 10.4 8.8 10.4s8.8-5.2 8.8-10.4z"/><path d="M6.5 12h3l1.5-3 2.5 6 1.5-3h2.5"/></svg>
+   <span><b>혈압·심박 저장</b><small style="color:#7A271A" id="s-bp">측정 후 저장</small></span></button>
+  <button class="big" style="background:#E8EEFD;color:#1D4ED8" onclick="saveW()">
+   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10a4.5 4 0 0 1 8 0"/><path d="M12 10l1.8-2.2"/></svg>
+   <span><b>체중 저장</b><small style="color:#1E3A8A" id="s-w">아침 공복 체중</small></span></button>
+ </div>
+ <div id="disp"><b id="v"></b><span>혈압/심박 · 체중</span></div>
+ <div id="pad"></div>
+ <div class="row">
+  <button class="act" style="background:#E3F4F0;color:#0F6B5E" onclick="meal()">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg>
+   <b>식사 시작</b><small style="color:#0B4F45" id="s-meal">시간 저장</small></button>
+  <button class="act" style="background:#FDF0DC;color:#8A4B08" onclick="carb()">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9C10 8 9 6 9 4c2 1 3 3 3 5zM12 9c2-1 3-3 3-5-2 1-3 3-3 5zM12 15c-2-1-3-3-3-5M12 15c2-1 3-3 3-5M12 21c-2-1-3-3-3-5M12 21c2-1 3-3 3-5"/></svg>
+   <b>탄수화물</b><small style="color:#6B3A06" id="s-carb">30분×4 알림</small></button>
+  <button class="act" style="background:#F9E4EC;color:#A3194E" onclick="drink()">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 21h7"/></svg>
+   <b>음주</b><small style="color:#7A1038" id="s-drink">날짜 표시</small></button>
+  <button class="act" style="background:#EFEAFB;color:#5B3FB5" onclick="exMenu()">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+   <b>운동</b><small style="color:#43308A" id="s-ex">종류 선택</small></button>
+ </div>
+ <div id="cardc">
+  <div class="ch"><button onclick="nav(-1)" aria-label="이전 달">&lsaquo;</button><b id="mt"></b><button onclick="nav(1)" aria-label="다음 달">&rsaquo;</button><span class="sp"></span><button id="prt" onclick="prt()" aria-label="최근 1개월 기록 출력하기">출력하기</button></div>
+  <div class="g"><div class="w" style="color:#B42318">일</div><div class="w">월</div><div class="w">화</div><div class="w">수</div><div class="w">목</div><div class="w">금</div><div class="w" style="color:#1D4ED8">토</div></div>
+  <div class="g" id="cal"></div>
+ </div>
+</div>
+<div id="M"></div>
+<div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id),KEY='health-v1',W='일월화수목금토',MEALS=['아침','점심','저녁'];
-let db={},ok=true,input='',view=new Date();
-try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){ok=false}
-const pad=n=>String(n).padStart(2,'0'),key=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),now=()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes());
-const day=k=>db[k]||(db[k]={bp:[],w:[],meal:{},ex:[],drink:false,memo:''}),last=a=>a&&a[a.length-1];
-function save(){try{if(!ok)throw 0;localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('저장에 실패했어요.')}render()}
-/* "/" 없이 숫자를 혈압/이완기/심박으로 나눔. 마침표로 직접 구분해도 됨 */
-function parse(s){let p=s.split('.').filter(Boolean);if(p.length<2){let i=/^[12]/.test(s)?3:2,r=s.slice(i),j=r[0]=='1'&&+r.slice(0,3)>=100&&+r.slice(0,3)<=150?3:2;p=[s.slice(0,i),r.slice(0,j),r.slice(j)]}
-const[a,b,c]=p.map(Number);return a>=70&&a<=260&&b>=40&&b<=160&&a>b&&(!c||c>=30&&c<=220)&&p.length<4?{s:a,d:b,p:c||null}:null}
-function saveBP(){const v=parse(input);if(!v)return alert('혈압 값을 확인해 주세요. 예: 1229062');day(key()).bp.push({...v,t:now()});input='';save()}
-function saveW(){const v=Number(input);if(!(v>=20&&v<=300))return alert('체중을 확인해 주세요. 예: 71.3');day(key()).w.push({v,t:now()});input='';save()}
-function meal(){show(`<h3>식사 시간 기록</h3><div class="row">${MEALS.map((m,i)=>`<button class="dark" onclick="setMeal(${i})">${m}</button>`).join('')}</div>`)}
-function setMeal(i){day(key()).meal[MEALS[i]]=now();$('dlg').close();save()}
-function exercise(){day(key()).ex.push(now());save()}
-function drink(k){day(k).drink=!day(k).drink;save()}
-function press(c){if(c=='⌫')input=input.slice(0,-1);else if(input.length<12)input+=c;render()}
-['1','2','3','4','5','6','7','8','9','0','.','⌫'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>press(c);$('pad').append(b)});
-const bpText=x=>x?x.s+'/'+x.d:'';
-function move(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);render()}
-function render(){const t=new Date(),d=db[key()]||{},bp=last(d.bp),w=last(d.w),m=last(Object.entries(d.meal||{}).sort((a,b)=>a[1].localeCompare(b[1])));
-$('today').textContent=`${t.getMonth()+1}월 ${t.getDate()}일 ${W[t.getDay()]}요일`;
-$('val').textContent=input||'1229062';$('val').style.opacity=input?1:.35;
-const v=parse(input);$('hint').textContent=v?`혈압 ${v.s}/${v.d}${v.p?' ♥'+v.p:''}`:'혈압/심박 · 체중';
-$('sBP').textContent=bp?`${bpText(bp)}${bp.p?' ♥'+bp.p:''} · ${bp.t}`:'';$('sW').textContent=w?`${w.v}kg · ${w.t}`:'';
-$('sM').textContent=m?m.join(' '):'';$('sD').textContent=d.drink?'오늘 표시됨':'날짜 표시';$('sE').textContent=last(d.ex)?last(d.ex)+' 저장':'';
-const y=view.getFullYear(),mo=view.getMonth();$('month').textContent=`${y}년 ${mo+1}월`;
-let h=[...W].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(new Date(y,mo,1).getDay());
-for(let i=1;i<=new Date(y,mo+1,0).getDate();i++){const k=key(new Date(y,mo,i)),r=db[k]||{};h+=`<button class="${k==key()?'on':''}" onclick="detail('${k}')"><b>${i}${r.drink?' 🍷':''}</b><div class="r">${bpText(last(r.bp))}</div><div class="b">${last(r.w)?.v||''}</div><div>${esc(r.memo||'')}</div></button>`}
-$('cal').innerHTML=h}
-const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-function show(h){const g=$('dlg');g.innerHTML=h+'<div class="row" style="margin-top:12px"><button class="dark" onclick="$(\'dlg\').close()">닫기</button></div>';if(!g.open)g.showModal()}
-function detail(k){const r=day(k),li=(a,b,del)=>`<div class="li"><span>${a}</span><span>${b} ${del?`<button aria-label="삭제" onclick="remove('${k}',${del})">✕</button>`:''}</span></div>`;
-show(`<h3>${k} 기록</h3>`+r.bp.map((x,i)=>li('혈압·심박',`${bpText(x)} ${x.p?'♥'+x.p:''} · ${x.t}`,`'bp',${i}`)).join('')+r.w.map((x,i)=>li('체중',`${x.v}kg · ${x.t}`,`'w',${i}`)).join('')+MEALS.map(m=>li(m+'식사',r.meal[m]||'-',r.meal[m]&&`'meal','${m}'`)).join('')+r.ex.map((x,i)=>li(`운동 ${i+1}회`,x,`'ex',${i}`)).join('')+li('음주',`<button onclick="drink('${k}');detail('${k}')">${r.drink?'있음':'없음'}</button>`)+`<input aria-label="메모" placeholder="메모" value="${esc(r.memo||'')}" onchange="day('${k}').memo=this.value;save()">`)}
-function remove(k,f,i){if(!confirm('이 기록을 삭제할까요?'))return;f=='meal'?delete db[k].meal[i]:db[k][f].splice(i,1);save();detail(k)}
-function report(){const t=new Date(),from=new Date(t.getFullYear(),t.getMonth()-1,t.getDate());let h='';
-for(let d=new Date(t.getFullYear(),t.getMonth(),t.getDate());d>from;d.setDate(d.getDate()-1)){const r=db[key(d)]||{};h+=`<tr><td>${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})</td><td>${bpText(last(r.bp))}</td><td>${last(r.w)?.v||''}</td><td>${(r.ex||[]).join(' ')}</td><td>${r.drink?'음주':''}</td></tr>`}
-show(`<h3>최근 1개월 기록</h3><table><tr><th>날짜</th><th>혈압</th><th>체중</th><th>운동</th><th>음주</th></tr>${h}</table><div class="row"><button class="dark" onclick="print()">인쇄</button></div>`)}
-render();
-</script></body></html>
+const KEY='healthRecords',AL='healthAlarms',DAYS='일월화수목금토';
+let db={},alarms=[];
+try{db=JSON.parse(localStorage.getItem(KEY)||'{}');alarms=JSON.parse(localStorage.getItem(AL)||'[]')}catch(e){}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const tm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const rec=k=>db[k]||(db[k]={bp:[],w:[],meal:[],carb:[],ex:[],drink:false});
+const last=a=>(a||[]).slice(-1)[0];
+let buf='',vy=new Date().getFullYear(),vm=new Date().getMonth();
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+function show(){const v=$('v');v.textContent=buf||'120/80/72';v.className=buf?'':'ph'}
+function key(x){
+  if(x==='C')buf='';
+  else if(x==='⌫')buf=buf.replace(/.\/?$/,'');
+  else for(const c of x)add(c);
+  show()}
+// 최고혈압 3자리, 최저혈압 2자리(1로 시작하면 3자리) 뒤에 / 자동 입력
+function add(c){
+  if(c==='/'){if(buf&&!buf.endsWith('/'))buf+=c;return}
+  if(c==='.'){buf=buf.replace(/\/$/,'')+c;return}
+  if(/^(\d{3}|[89]\d)$/.test(buf))buf+='/';
+  if(buf.length>=11||/\/\d+\/\d{3}$/.test(buf))return;
+  buf+=c;
+  if(/^([89]\d|\d{3}|\d{2,3}\/([2-9]\d|1\d\d))$/.test(buf))buf+='/'}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','0','.','⌫'].map(x=>'<button class="k" onclick="key(\''+x+'\')">'+x+'</button>').join('');
+
+function saveBP(){
+  const m=buf.replace(/\/$/,'').match(/^(\d{2,3})\/(\d{2,3})(?:\/(\d{2,3}))?$/);
+  if(!m){toast('120/80/72 형식으로 입력하세요 (최고/최저/심박)');return}
+  const n=new Date(),o={v:m[1]+'/'+m[2],t:tm(n)};if(m[3])o.p=m[3];
+  rec(dk(n)).bp.push(o);save();toast('혈압 '+o.v+(o.p?' · 심박 '+o.p:'')+' 저장 ('+tm(n)+')');buf='';show();cal();st()}
+function saveW(){
+  buf=buf.replace(/\/$/,'');
+  const x=parseFloat(buf);
+  if(!/^\d{2,3}(\.\d)?$/.test(buf)||x<20||x>300){toast('체중은 72.5 형식으로 입력하세요');return}
+  const n=new Date();rec(dk(n)).w.push({v:buf,t:tm(n)});save();toast('체중 '+buf+'kg 저장 ('+tm(n)+')');buf='';show();cal();st()}
+function meal(){
+  const n=new Date(),h=n.getHours(),nm=h<10?'아침':h<15?'점심':'저녁';
+  rec(dk(n)).meal.push({n:nm,t:tm(n)});save();toast(nm+'식사 시작 '+tm(n)+' 저장');cal();st()}
+let ac;
+function carb(){
+  const n=new Date(),at=tm(n);rec(dk(n)).carb.push(at);save();
+  alarms=[1,2,3,4].map(i=>({due:n.getTime()+i*30*60000,at,min:i*30,i}));
+  localStorage.setItem(AL,JSON.stringify(alarms));
+  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+  toast('탄수화물 '+at+' 저장 · 30분마다 4번 알림');st()}
+function ring(msg){
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+  try{[0,.4,.8].forEach(t=>{const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)})}catch(e){}
+  if('serviceWorker' in navigator&&window.Notification&&Notification.permission==='granted')
+    navigator.serviceWorker.ready.then(r=>r.showNotification('탄수화물 알림',{body:msg,icon:'icon-192.png'}))}
+function drink(){const r=rec(dk(new Date()));r.drink=!r.drink;save();toast(r.drink?'오늘 음주 표시됨':'오늘 음주 표시 해제');cal();st()}
+function exMenu(){
+  const ex=(db[dk(new Date())]||{}).ex||[];
+  popup('<h2>운동 선택</h2>'+['아침 운동','점심 식사 후 운동','오후 운동'].map(x=>{const t=ex.filter(e=>e.n===x).map(e=>e.t).join(', ');return '<button class="ob" onclick="exSave(\''+x+'\')">'+x+(t?' · '+t:'')+'</button>'}).join(''))}
+function exSave(x){const n=new Date();rec(dk(n)).ex.push({n:x,t:tm(n)});save();closeM();toast(x+' '+tm(n)+' 저장');st()}
+
+function st(){
+  const r=db[dk(new Date())]||{},m=last(r.meal),c=last(r.carb),e=last(r.ex),b=last(r.bp),w=last(r.w);
+  $('s-bp').textContent=b?b.v+(b.p?' ♥'+b.p:'')+' · '+b.t:'측정 후 저장';
+  $('s-w').textContent=w?w.v+'kg · '+w.t:'아침 공복 체중';
+  $('s-meal').textContent=m?m.n+' '+m.t:'시간 저장';
+  $('s-carb').textContent=c?c+' 저장':'30분×4 알림';
+  $('s-drink').textContent=r.drink?'오늘 음주':'날짜 표시';
+  $('s-ex').textContent=e?e.t+' 저장':'종류 선택'}
+
+function nav(d){vm+=d;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}cal()}
+function cal(){
+  const f=new Date(vy,vm,1).getDay(),n=new Date(vy,vm+1,0).getDate(),td=dk(new Date());
+  let h='<div></div>'.repeat(f);
+  for(let d=1;d<=n;d++){
+    const k=vy+'-'+pad(vm+1)+'-'+pad(d),r=db[k]||{},b=last(r.bp),w=last(r.w);
+    h+='<button class="c'+(k===td?' t':'')+'" onclick="detail(\''+k+'\')"><b'+(r.drink?' class="dr"':'')+'>'+d+'</b>'+(b?'<i>'+b.v+'</i>':'')+(w?'<u>'+w.v+'</u>':'')+(r.memo?'<s>'+esc(r.memo)+'</s>':'')+'</button>'}
+  $('cal').innerHTML=h;$('mt').textContent=vy+'년 '+(vm+1)+'월'}
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function memo(k,v){rec(k).memo=v.slice(0,10);save();cal()}
+function chip(k,v){$('memo').value=v;memo(k,v)}
+function closeM(){$('M').innerHTML=''}
+function popup(h,extra){
+  $('M').innerHTML='<div class="mbg" onclick="if(event.target===this)closeM()"><div class="mbox">'+h+'<div class="acts">'+(extra||'')+'<button class="cl" onclick="closeM()">닫기</button></div></div></div>'}
+function detail(k){
+  const r=db[k]||{},p=k.split('-'),L=(a,f)=>a&&a.length?a.map(f).join('<br>'):'-';
+  const row=(a,b)=>'<div class="li"><span>'+a+'</span><b>'+b+'</b></div>';
+  popup('<h2>'+(+p[1])+'월 '+(+p[2])+'일 기록</h2>'
+    +row('혈압/심박',L(r.bp,x=>x.v+(x.p?' · 심박 '+x.p:'')+' · '+x.t+' 입력'))
+    +row('체중',L(r.w,x=>x.v+' kg · '+x.t+' 입력'))
+    +['아침','점심','저녁'].map(nm=>row(nm+'식사',L((r.meal||[]).filter(x=>x.n===nm),x=>x.t))).join('')
+    +row('탄수화물',L(r.carb,x=>x))
+    +row('운동',L(r.ex,x=>x.n+' '+x.t))
+    +row('음주',r.drink?'음주':'없음')
+    +'<input id="memo" maxlength="10" aria-label="메모" placeholder="메모 (10글자 이내)" value="'+esc(r.memo||'')+'" oninput="memo(\''+k+'\',this.value)">'
+    +'<div class="chips">'+['과식','과음','밤샘','스트레스'].map(x=>'<button onclick="chip(\''+k+'\',\''+x+'\')">'+x+'</button>').join('')+'</div>',
+    '<button onclick="tg(\''+k+'\')">음주 '+(r.drink?'해제':'표시')+'</button>')}
+function tg(k){const r=rec(k);r.drink=!r.drink;save();cal();st();detail(k)}
+function prt(){
+  let rows='';
+  for(let i=0;i<=30;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const r=db[dk(d)]||{},b=last(r.bp),w=last(r.w);
+    rows+='<tr><td>'+(d.getMonth()+1)+'/'+d.getDate()+'('+DAYS[d.getDay()]+')</td><td>'+(b?b.v:'')+'</td><td>'+(b&&b.p?b.p:'')+'</td><td>'+(w?w.v:'')+'</td><td>'+(r.ex||[]).map(x=>x.t).join('<br>')+'</td><td class="rd">'+(r.drink?'음주':'')+'</td><td>'+esc(r.memo||'')+'</td></tr>'}
+  popup('<h2>최근 1개월 기록</h2><div class="sc" id="sc"><table><tr><th>날짜</th><th>혈압</th><th>심박</th><th>체중</th><th>운동</th><th>음주</th><th>메모</th></tr>'+rows+'</table></div>');}
+
+function chk(){
+  const n=Date.now(),due=alarms.filter(a=>a.due<=n);
+  if(!due.length||$('memo'))return;
+  alarms=alarms.filter(a=>a.due>n);localStorage.setItem(AL,JSON.stringify(alarms));
+  const a=due[due.length-1];
+  const msg=a.at+' 탄수화물 섭취 후 '+(a.min||25)+'분이 지났습니다.'+(a.i?' ('+a.i+'/4)':'');
+  ring(msg);popup('<h2>탄수화물 알림</h2><p style="margin:8px 0 0;font-size:14px;line-height:1.6">'+msg+'</p>')}
+
+let ip=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)$('ins').style.display='none';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
+addEventListener('appinstalled',()=>{$('ins').style.display='none'});
+async function install(){
+  if(ip){ip.prompt();await ip.userChoice;ip=null;return}
+  const u=navigator.userAgent;
+  const msg=/KAKAOTALK|NAVER|Instagram|FBAN|Line\//i.test(u)?'지금은 앱 안의 브라우저입니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 Chrome 또는 Safari로 열어주세요.'
+    :/iPhone|iPad/.test(u)?'Safari의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 선택하세요.'
+    :'브라우저 메뉴(⋮)에서 "앱 설치" 또는 "홈 화면에 추가"를 선택하세요. 삼성 인터넷은 메뉴(≡)의 "현재 페이지 추가"에서 "홈 화면"을 선택합니다. 이미 설치했다면 홈 화면의 아이콘을 확인하세요.';
+  popup('<h2>앱 설치 방법</h2><p style="font-size:14px;line-height:1.6">'+msg+'</p>')}
+
+const nd=new Date();
+$('today').textContent=(nd.getMonth()+1)+'월 '+nd.getDate()+'일 '+DAYS[nd.getDay()]+'요일';
+show();cal();st();chk();setInterval(chk,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
